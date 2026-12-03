@@ -39,9 +39,10 @@ read it, and do not commit it here. The paths in
 
 **State.**
 
-- Local commits only: no remote yet, and the workflow has not run on GitHub.
-  The user will create the GitHub repository; then enable Pages with
-  *Settings → Pages → Source: GitHub Actions*.
+- Pushed to <https://github.com/stain/ro-crate-masp-profile-template>
+  (`main`). GitHub Pages still has to be enabled with *Settings → Pages →
+  Source: GitHub Actions*; see [DEVELOPMENT.md](DEVELOPMENT.md), which also
+  has the branch, build and release steps.
 - Checked locally: markdownlint, `mkdocs build --strict`, and the workflow's
   rules page, example copy and preview steps (with the ARP Profile Crate as a
   stand-in). Until `docs/profile/ro-crate-metadata.json` exists, the rules

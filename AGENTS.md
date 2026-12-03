@@ -2,6 +2,8 @@
 
 Instructions for coding agents working in this repository. Read this first,
 then [PLAN.md](PLAN.md), which says what has been decided and what to do next.
+[DEVELOPMENT.md](DEVELOPMENT.md) has the build, branch, publishing and release
+steps; keep it in step when they change.
 
 ## What this repository is
 
@@ -13,9 +15,10 @@ record each decision in its Decisions section.
 
 ## Skills to load
 
-If your agent supports skills, install
-[ro-crate-skills](https://github.com/stain/ro-crate-skills) and load them by
-task, before acting:
+The skills of [ro-crate-skills](https://github.com/stain/ro-crate-skills) are
+in `.agents/skills/` (Claude Code: install the plugin instead). Never edit
+them there; update them with `scripts/install_skills.sh`. Load them by task,
+before acting:
 
 | Task | Skill |
 |---|---|
