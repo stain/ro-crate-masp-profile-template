@@ -26,16 +26,17 @@ The [RO-Crate Skills](https://github.com/stain/ro-crate-skills) teach the
 agent RO-Crate, Profile Crates, MASP rules and the validators.
 
 **GitHub Copilot, Codex and others: nothing to install.** The skills are
-committed in `.agents/skills/`, pinned to one commit. GitHub Copilot reads
+committed in `.agents/skills/`, pinned to release v0.3.2. GitHub Copilot reads
 them there in its cloud agent on GitHub, the Copilot CLI and agent mode in
 VS Code, and so do Codex, Cursor, Gemini CLI and other agents.
 
-To install or update them, run this in the repository folder, on Windows,
-macOS or Linux, with [GitHub CLI](https://cli.github.com/) 2.90.0 or later,
-logged in (`gh auth login`; without it GitHub's API limit stops the install
-part way). Change `v0.3.2` to a newer
-[release](https://github.com/stain/ro-crate-skills/releases) to update, and
-the release named in `NOTICE` with it:
+You only need the command below to **update** them to a newer release: the
+pinned release is already in the repository, so there is nothing to install
+to use it. Run it in the repository folder, on Windows, macOS or Linux, with
+[GitHub CLI](https://cli.github.com/) 2.90.0 or later, logged in
+(`gh auth login`; without it GitHub's API limit stops the install part way),
+after changing `v0.3.2` to the new release, and update the release named in
+`NOTICE` with it:
 
 ```sh
 gh skill install stain/ro-crate-skills --all --pin v0.3.2 --dir .agents/skills --force
