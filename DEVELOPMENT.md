@@ -19,10 +19,15 @@ version. Parts of the template are still to be built (see the
      `token` (see [Versions, terms and identifiers](#versions-terms-and-identifiers)).
    - `docs/index.md`: the landing page, with the profile's name and purpose.
    - `docs/dev/index.md`: the specification. Its front matter holds the
-     permalink and the Signposting links (`<base>dev`, licence, authors).
+     profile's name, description, licence and authors (from which the
+     Profile Crate is generated), the permalink and the Signposting links.
+   - `docs/dev/shapes/`: the hello world shape `Root.md`, to adapt (see
+     [Writing shapes](#writing-shapes)), with the example in
+     `docs/dev/examples/hello-world/` and the fixture in `tests/fixtures/`.
    - `docs/terms/ro-crate-metadata.json`: the terms crate's name, IRI
-     (`<base>terms`) and licence; then regenerate the terms page with
-     `python scripts/profile_tool.py terms-page`.
+     (`<base>terms`) and licence.
+   - Then replace `https://example.org/TODO-profile/` everywhere with the
+     base, and run `python scripts/profile_tool.py generate`.
    - `README.md`: replace it with `template-dev/README-profile.md` and fill
      in its `TODO:`s (what the profile is for, links, licence).
    - `LICENSE`: the profile's licence. The template is CC0 1.0, but a
@@ -174,16 +179,18 @@ Example prompts, from getting oriented to releasing:
 | `docs/index.md` | The landing page: what the profile is, its versions, its terms |
 | `docs/dev/` | The development version: the draft of the next release, where all changes are made |
 | `docs/dev/index.md` | The specification |
-| `docs/dev/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules: the source of the rules |
-| `docs/dev/profile/shacl/<token>/dev/` | SHACL generated from the MASP rules with `scripts/masp_to_shacl.py`; committed |
+| `docs/dev/shapes/<Class>.md` | One page per class: its requirements as a properties table, the source of the MASP rules |
+| `docs/dev/shapes/context.yaml` | IRIs of the terms the shapes use that are not schema.org |
+| `docs/dev/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules, generated from the specification's front matter and the shapes; committed |
+| `docs/dev/profile/shacl/<token>/dev/` | SHACL generated from the MASP rules; committed |
 | `docs/dev/examples/<name>/` | Example RO-Crates that follow the profile, published on the site |
 | `docs/<version>/` | A released version: a frozen copy of `docs/dev/`, never changed |
 | `docs/terms/` | The terms, the same for every version: `ro-crate-metadata.json` (the source) and the generated `index.md` |
 | `w3id/` | The redirects to submit to w3id.org for permanent identifiers |
-| `scripts/profile_tool.py` | Releases a version, generates the terms page, and runs the release checks |
+| `scripts/profile_tool.py` | Generates the Profile Crate, SHACL and terms page; releases a version; runs the checks and validators |
 | `tests/fixtures/<name>/` | Invalid RO-Crates, each breaking one requirement; not published |
 | `mkdocs.yml`, `overrides/main.html` | Site configuration and the FAIR Signposting `<link>`s in each page's `<head>` |
-| `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules |
+| `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules, the same rules as the shapes |
 | `scripts/` | `masp_to_shacl.py` (SHACL from MASP rules) and `fix_xlsx_sync.py` (spreadsheet sync) |
 | `package.json`, `package-lock.json` | Pinned npm tools: `masp-validate`, `generate-masp-docs`, `rochtml`, `markdownlint-cli2` |
 | `requirements.txt` | Python packages: mkdocs and rocrate-validator |
@@ -223,15 +230,19 @@ Before pushing, run the checks:
 npx --no-install markdownlint-cli2
 .venv/bin/mkdocs build --strict
 
-# after changing the MASP rules, regenerate the SHACL
-.venv/bin/python scripts/masp_to_shacl.py docs/dev/profile/ro-crate-metadata.json \
-  docs/dev/profile/shacl --token <token> --version dev
-# after changing the terms crate, regenerate the terms page
-.venv/bin/python scripts/profile_tool.py terms-page
-# released versions unchanged, terms not removed, SHACL and terms page up to date
+# after changing the shapes, the specification's front matter or the terms:
+# regenerate the Profile Crate, its SHACL and the terms page
+.venv/bin/python scripts/profile_tool.py generate
+# generated files up to date, released versions unchanged, terms not removed
 .venv/bin/python scripts/profile_tool.py check
+# each example in docs/dev/examples/ must pass masp-validate and
+# rocrate-validator, each fixture in tests/fixtures/ must fail both
+.venv/bin/python scripts/profile_tool.py validate
+```
 
-# each example must pass, each fixture must fail
+To run one validator on one crate:
+
+```sh
 npx --no-install masp-validate docs/dev/examples/<name>/ro-crate-metadata.json \
   docs/dev/profile/ro-crate-metadata.json
 .venv/bin/rocrate-validator validate --no-paging \
@@ -255,8 +266,62 @@ The workflow also generates the rules page of each Profile Crate with
 with `rochtml`; see `.github/workflows/pages.yml`. Until a Profile Crate
 exists, there is no rules page.
 
-*Planned* (template plan, phase 3): a single build script that runs every
-check, and runs in CI, so that local runs and CI do the same.
+The workflow runs the same `check` and `validate` as above.
+
+## Writing shapes
+
+Each kind of entity the profile has requirements for is a page in
+`docs/dev/shapes/`, such as `Root.md` for the root data entity. The page is
+part of the specification, and the Profile Crate's MASP rules (and from them
+the SHACL) are generated from it:
+
+```markdown
+---
+types: [File, NoteDigitalDocument]
+---
+
+# Lab note
+
+A note taken while working in the lab.
+
+More explanation, examples and advice, for readers only.
+
+## Properties
+
+| Property      | Level  | Count | Value                             | Description              |
+|---------------|--------|-------|-----------------------------------|--------------------------|
+| `name`        | MUST   | 1     | text                              | A title for the note.    |
+| `dateCreated` | MUST   | 1     | date                              | When the note was taken. |
+| `author`      | MUST   | 1..*  | [Person](Person.md)               | Who took the note.       |
+| `about`       | SHOULD | 1..*  | [Biological sample](BioSample.md) | The samples it is about. |
+```
+
+- **Front matter**: `types`, the `@type` values an entity must all have to
+  be this kind of entity (as written in crates); `root: true` for the root
+  data entity; optionally `count`, how many such entities a crate has, such
+  as `1..*`; and `class`, the rule's name, if not the file name.
+- **The `# heading`** is the class's name; **the first paragraph** its
+  description in the Profile Crate. The rest of the page is for readers.
+- **The Properties table**, one row per property:
+  - *Property*: the property as written in crates (`name`, `author`).
+  - *Level*: `MUST`, `SHOULD` or `MAY`. Only MUST becomes a minimum count in
+    the rules; SHOULD and MAY are kept in the description.
+  - *Count*: values per entity, `1`, `0..1`, `1..*` or `0..*`.
+  - *Value*: `text`, `date`, `datetime`, `number`, `integer`, `boolean` or
+    `url`; a link to another shape (the value must be such an entity);
+    `this profile` (the profile's IRI); `any IRI`; an `<IRI>`; a `"literal"`;
+    or a `/regex/`. Combine alternatives with `or`. Leave it empty to accept
+    any value.
+  - *Description*: what the property means here.
+- **Terms outside schema.org**: a term without a prefix is schema.org
+  (`name` is `http://schema.org/name`). List other terms, as written in
+  crates, with their IRI in `shapes/context.yaml`, such as
+  `conformsTo: dct:conformsTo` or `BioSample: bioschemas:BioSample`, with
+  their prefixes.
+
+The profile's own metadata (name, description, licence, authors) is in the
+front matter of `docs/dev/index.md`. After any change, run
+`python scripts/profile_tool.py generate`, then `validate`.
 
 ## Branches, pull requests and pushing
 

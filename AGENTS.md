@@ -59,14 +59,17 @@ before changing rules.
 
 ## Ground rules
 
-- The Profile Crate's MASP rules are the source. Never edit generated files
-  (SHACL, rules pages, previews, spreadsheets) by hand: change the rules and
-  regenerate.
-- After changing a Profile Crate or an example, run the checks in
+- The shapes (`docs/dev/shapes/*.md`, see "Writing shapes" in
+  DEVELOPMENT.md) and the profile metadata in the front matter of
+  `docs/dev/index.md` are the source. The Profile Crate with its MASP rules,
+  the SHACL and the terms page are generated from them with
+  `python scripts/profile_tool.py generate`: never edit generated files
+  (Profile Crate, SHACL, terms page, rules pages, previews) by hand.
+- After changing a shape, the profile metadata, a term or an example, run
+  `generate`, then the checks in
   DEVELOPMENT.md ("Building and checking locally"): markdownlint,
-  `profile_tool.py check`, `mkdocs build --strict`, `masp-validate` for
-  each example and fixture, and rocrate-validator with `ro-crate-1.3` and the
-  profile's SHACL. Report failures as they are; if a check could not run,
+  `profile_tool.py check`, `mkdocs build --strict`, and
+  `profile_tool.py validate` (both validators on every example and fixture). Report failures as they are; if a check could not run,
   or the network blocked a host it needs, say so instead of reporting
   success. A run on a temporary, altered copy (such as with the context
   inlined) is only an indication: say that is what you did.

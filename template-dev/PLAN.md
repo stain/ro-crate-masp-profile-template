@@ -404,8 +404,8 @@ Carry these into the template's documentation and checks:
 
 ## Eli's template and a Markdown-first approach
 
-Proposed on 2026-12-03, not decided. It would change the decision that the
-MASP rules are the source (see [Decisions](#decisions)).
+Proposed on 2026-12-03; the shapes part is now built (see
+[Decisions](#decisions)), with a simpler table than the DCTAP columns below.
 
 ### Eli Chadwick's template
 
@@ -677,6 +677,18 @@ Record each decision here with its date and reason.
 - 2026-12-03: Page metadata (version, status, permalink, Signposting) moves to
   each page's front matter, read by `overrides/main.html`, so it travels with
   a frozen copy.
+
+- 2026-12-03: Shapes as Markdown, one page per class in
+  `docs/<version>/shapes/` with a Property | Level | Count | Value |
+  Description table, are the source of the MASP rules; the profile's
+  metadata is in the specification's front matter; `profile_tool.py
+  generate` writes the whole Profile Crate and the SHACL, and `check` fails
+  if they are out of date. This replaces "the MASP rules are the source"
+  above (the MASP rules are still what the validators read). Tested by
+  rewriting the first Copilot test's profile as four shapes: its example
+  passes and its fixture fails both validators. Not done yet: terms and value
+  lists (`ItemList`) in Markdown, SSSOM mappings, a JSON-LD context for crates
+  generated from `shapes/context.yaml`.
 
 ## First Copilot test (2026-12-03)
 

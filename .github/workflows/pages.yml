@@ -39,8 +39,10 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - name: Check releases and terms
+      - name: Check generated files, releases and terms
         run: python scripts/profile_tool.py check
+      - name: Validate the examples and fixtures
+        run: python scripts/profile_tool.py validate
       - run: python -m mkdocs build --strict
       - name: Generate documentation of the MASP rules
         run: |

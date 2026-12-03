@@ -1,4 +1,12 @@
 ---
+# The profile's metadata, from which the Profile Crate is generated
+profile:
+  name: "TODO: profile name"
+  description: "TODO: one sentence on which RO-Crates follow this profile."
+  license: {id: "http://spdx.org/licenses/Apache-2.0", name: Apache License 2.0}
+  authors:
+    - {name: "TODO: name", id: "https://orcid.org/TODO"}
+date: 2026-12-03
 version: dev
 status: draft
 permalink: https://example.org/TODO-profile/dev
@@ -22,7 +30,9 @@ It will hold:
   are shown from the front matter above);
 * links to its Profile Crate (`profile/ro-crate-metadata.json`), the
   Profile Crate's preview and the rules generated from its MASP rules;
-* the specification text, with requirement levels (MUST, SHOULD, MAY);
+* the specification text, with requirement levels (MUST, SHOULD, MAY), and
+  links to the shapes that state them precisely, such as the
+  [root data entity](shapes/Root.md);
 * the terms it uses, from the profile's [terms](../terms/index.md) and from
   external vocabularies and standards;
 * example RO-Crates, in `examples/<name>/`.

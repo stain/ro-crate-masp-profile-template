@@ -6,7 +6,8 @@ follow it, who makes them and who uses them.
 - Home page: TODO: the base IRI, such as `https://w3id.org/<profile>/`,
   listing the released versions and the terms (published from `docs/` on
   GitHub Pages)
-- Development version: [`docs/dev/`](docs/dev/index.md), with its
+- Development version: [`docs/dev/`](docs/dev/index.md), with its shapes in
+  [`docs/dev/shapes/`](docs/dev/shapes/) and the generated
   [Profile Crate](docs/dev/profile/ro-crate-metadata.json)
 - Terms: [`docs/terms/`](docs/terms/ro-crate-metadata.json)
 - Authors: TODO: names and ORCIDs

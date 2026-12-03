@@ -33,38 +33,36 @@ The development version's IRI is then `<base>dev`, and terms are
 
 ## Hello world
 
-Keep the first draft small: one requirement that works end to end is the
-goal, not a complete profile.
+The template already holds a working hello world: one shape,
+`docs/dev/shapes/Root.md` (the root data entity MUST have a `name`, a
+`description` and a `license`, and MUST list the profile's IRI in
+`conformsTo`), an example in `docs/dev/examples/hello-world/` and a fixture
+in `tests/fixtures/missing-license/`. Keep the first draft that small, and
+make it the user's profile:
 
 1. Follow "Starting a new profile" in `DEVELOPMENT.md`: fill in
    `mkdocs.yml`, the landing page `docs/index.md`, the terms crate, replace
    `README.md` with `template-dev/README-profile.md` and fill it in, set
-   `LICENSE`, update `masp/profile-text.md`, and delete `template-dev/`.
-2. Write the specification, `docs/dev/index.md` (keep and fill in its front
-   matter): the name, authors, licence, a short overview, and one
-   requirement in MUST/SHOULD language: the root data entity of a conforming
-   crate MUST have a `name`, a `description` and a `license`, and MUST list
-   the profile's IRI in `conformsTo`.
-3. Write the Profile Crate, `docs/dev/profile/ro-crate-metadata.json`
-   (RO-Crate 1.3, root `<base>dev` typed `["Dataset", "Profile"]`, version
-   `dev`), with MASP rules for that one requirement.
-4. Generate SHACL from it with `scripts/masp_to_shacl.py` into
-   `docs/dev/profile/shacl/` (`--token <token> --version dev`); never write
-   SHACL by hand.
-5. Add one valid example crate, `docs/dev/examples/hello-world/`, and one
-   invalid fixture that breaks exactly one rule,
-   `tests/fixtures/<what-it-breaks>/`.
-6. Run the checks in "Building and checking locally" in `DEVELOPMENT.md`:
-   markdownlint, `profile_tool.py check`, `mkdocs build --strict`, and
-   `masp-validate` and
-   rocrate-validator on the example (must pass) and the fixture (must fail).
-   The tools are already installed (`npx --no-install`, and Python's
-   `rocrate-validator` and `mkdocs`); if one is missing, run `npm ci` and
-   `pip install -r requirements.txt`. Report the results as they are. If a
-   tool could not run, or a host was blocked (such as `w3id.org`, which both
-   validators need for the RO-Crate context), say so and do not report it
-   as passing. Validating a temporary copy with the context inlined gives an
-   indication, but say that is what you did.
+   `LICENSE`, update `masp/profile-text.md`, replace
+   `https://example.org/TODO-profile/` with the base, and delete
+   `template-dev/`.
+2. Fill in the front matter of `docs/dev/index.md` (the profile's name,
+   description, licence, authors, and the Signposting links) and write a
+   short overview of the profile in it.
+3. Adapt the shape and the example to the profile, if the task asks for
+   more than the hello world: one page per kind of entity in
+   `docs/dev/shapes/`, as "Writing shapes" in `DEVELOPMENT.md` describes.
+   Never edit `docs/dev/profile/` by hand.
+4. Run `python scripts/profile_tool.py generate`, which writes the Profile
+   Crate with its MASP rules and the SHACL.
+5. Run the checks in "Building and checking locally" in `DEVELOPMENT.md`:
+   markdownlint, `profile_tool.py check`, `mkdocs build --strict` and
+   `profile_tool.py validate` (the example must pass both validators, the
+   fixture must fail both). The tools are already installed; if one is
+   missing, run `npm ci` and `pip install -r requirements.txt`. Report the
+   results as they are. If a tool could not run, or a host was blocked
+   (such as `w3id.org`, which both validators need for the RO-Crate
+   context), say so and do not report it as passing.
 
 ## When you finish
 
