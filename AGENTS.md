@@ -16,10 +16,10 @@ First find out which situation you are in:
 
 - **A new profile, not set up yet**: the folder `template-dev/` exists and
   `git remote get-url origin` is not `stain/ro-crate-masp-profile-template`.
-  The repository was just created from the template. Set it up following
-  "Starting a new profile" in DEVELOPMENT.md, which includes replacing
-  README.md with `template-dev/README-profile.md` and then deleting
-  `template-dev/`. Ask the user for what the profile is about, its name,
+  The repository was just created from the template. Set it up with
+  `python scripts/setup_profile.py` (see `--help` and "Starting a new
+  profile" in DEVELOPMENT.md), which fills in the placeholders, writes the
+  README and LICENSE and deletes `template-dev/`. Ask the user for what the profile is about, its name,
   authors (with ORCIDs), licence and IRI namespace, unless the task already
   says; do not guess them. Then write the profile as asked; without other
   instructions, make the minimal "hello world" draft described in

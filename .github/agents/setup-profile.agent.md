@@ -40,12 +40,18 @@ The template already holds a working hello world: one shape,
 in `tests/fixtures/missing-license/`. Keep the first draft that small, and
 make it the user's profile:
 
-1. Follow "Starting a new profile" in `DEVELOPMENT.md`: fill in
-   `mkdocs.yml`, the landing page `docs/index.md`, the terms crate, replace
-   `README.md` with `template-dev/README-profile.md` and fill it in, set
-   `LICENSE`, update `masp/profile-text.md`, replace
-   `https://example.org/TODO-profile/` with the base, and delete
-   `template-dev/`.
+1. Run the setup script with what the user told you; it fills in every
+   placeholder, writes the README and LICENSE, deletes `template-dev/` and
+   generates the Profile Crate:
+
+   ```sh
+   python scripts/setup_profile.py --name "<name>" --description "<one sentence>" \
+     --author "<name> https://orcid.org/<orcid>" --license <SPDX id> \
+     [--base <base>] [--token <short-name>]
+   ```
+
+   Without `--base` it uses the repository's GitHub Pages URL. Do not edit
+   the placeholders by hand.
 2. Fill in the front matter of `docs/dev/index.md` (the profile's name,
    description, licence, authors, and the Signposting links) and write a
    short overview of the profile in it.

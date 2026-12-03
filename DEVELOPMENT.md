@@ -12,7 +12,17 @@ version. Parts of the template are still to be built (see the
 2. For a new profile, choose *Use this template → Create a new repository*
    on the repository's front page. The new repository starts with one
    commit and no history from the template.
-3. In the new repository, replace the template's placeholders:
+3. In the new repository, replace the template's placeholders. The quickest
+   way is the **Set up profile** workflow (*Actions → Set up profile → Run
+   workflow*, then fill in the form), or in a clone:
+
+   ```sh
+   python scripts/setup_profile.py --name "<name>" --description "<one sentence>" \
+     --author "<name> https://orcid.org/<orcid>" [--license Apache-2.0] \
+     [--base https://w3id.org/<profile>/] [--token <short-name>]
+   ```
+
+   Both do all of the following, then generate the Profile Crate; by hand:
    - `mkdocs.yml`: `site_name`, `site_description`, `repo_url`, and under
      `extra.profile` the `base` of the profile's IRIs (the w3id namespace, or
      until it is registered the GitHub Pages URL, ending in `/`) and a short

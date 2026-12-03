@@ -16,8 +16,7 @@ what is planned.
 ## Starting a profile
 
 1. **Create the repository**: *Use this template → Create a new repository*
-   above. Leave *Jumpstart your project with Copilot* empty if you want to
-   use the setup agent (step 4).
+   above. Leave *Jumpstart your project with Copilot* empty.
 2. **Enable GitHub Pages** in the new repository: *Settings → Pages → Build
    and deployment → Source: GitHub Actions*. The site then shows the
    template's hello world profile.
@@ -25,7 +24,23 @@ what is planned.
    *Settings → Copilot → Internet access → Copilot in the cloud → Custom
    allowlist*, add `w3id.org`, `www.researchobject.org` and `unpkg.com`,
    and save. Without them the validators cannot run in Copilot's session.
-4. **Run the setup agent**:
+4. **Fill in the profile's details**, in under a minute: open the new
+   repository's **Actions** tab, choose **Set up profile**, click **Run
+   workflow**, and fill in the form: the profile's name, a one-sentence
+   description, the authors (`Name https://orcid.org/...`, separated by
+   `;`), the licence and, optionally, the base of its IRIs and a short token.
+   It sets up the repository as your profile, with a working "hello world"
+   draft (one requirement on the root data entity, an example and a
+   fixture, all validated), commits it and rebuilds the site.
+5. **Write the profile**, by hand (see [DEVELOPMENT.md](DEVELOPMENT.md),
+   "Writing shapes") or with Copilot, for example in the **Agents** tab:
+   *Add shapes for a lab note, typed File and NoteDigitalDocument, with a
+   name, dateCreated and an author who is a Person.*
+
+Instead of steps 4 and 5, Copilot's *setup-profile* agent can do the whole
+setup from a description, asking for what it needs (this takes a few
+minutes):
+
    1. Open the new repository's **Agents** tab (or the Agents icon to the
       right of *Go to file* on its *Code* tab).
    2. In the prompt box, check that the new repository is selected.
@@ -45,7 +60,8 @@ what is planned.
    and choose *setup-profile* in the dialog. In the Copilot CLI, use
    `/agent`.
 
-To set up the profile by hand instead, follow "Starting a new profile" in
+Or, in a clone of the repository: `python scripts/setup_profile.py --name ...`
+(see `--help`). To set up the profile by hand instead, follow "Starting a new profile" in
 [DEVELOPMENT.md](DEVELOPMENT.md).
 
 [DEVELOPMENT.md](DEVELOPMENT.md) also explains working with coding agents

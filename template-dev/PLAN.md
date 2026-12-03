@@ -610,6 +610,10 @@ the shapes.
 6. **Template mechanics**
    - [ ] Parametrise names, IRIs, token, licence and authors (copier or GitHub
      template plus a setup script), and document "starting a new profile".
+   - [x] `scripts/setup_profile.py` and the *Set up profile* workflow (a form
+     in the Actions tab) fill in the placeholders from the profile's name,
+     description, authors, licence, base and token in seconds, instead of
+     the agent's six minutes in the second Copilot test (2026-12-03).
    - [x] A Copilot custom agent, `.github/agents/setup-profile.agent.md`, that
      sets up a new copy with a minimal hello world draft (2026-12-03). Not yet
      tried on GitHub.
