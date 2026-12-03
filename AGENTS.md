@@ -63,7 +63,8 @@ before changing rules.
   (SHACL, rules pages, previews, spreadsheets) by hand: change the rules and
   regenerate.
 - After changing a Profile Crate or an example, run the checks in
-  DEVELOPMENT.md ("Building and checking locally"): markdownlint, `mkdocs build --strict`, `masp-validate` for
+  DEVELOPMENT.md ("Building and checking locally"): markdownlint,
+  `profile_tool.py check`, `mkdocs build --strict`, `masp-validate` for
   each example and fixture, and rocrate-validator with `ro-crate-1.3` and the
   profile's SHACL. Report failures as they are; if a check could not run,
   or the network blocked a host it needs, say so instead of reporting
@@ -71,7 +72,13 @@ before changing rules.
   inlined) is only an indication: say that is what you did.
 - The tools are pinned in `package.json` (run them with `npx --no-install`)
   and `requirements.txt`; do not install other versions.
-- Terms are version-less and never change meaning; deprecate, do not remove.
+- Work in `docs/dev/`, the development version. Never change a released
+  version, `docs/<version>/`: fixes go into the next release. Release only
+  when the user asks, with `python scripts/profile_tool.py release <version>`.
+- Terms, in `docs/terms/ro-crate-metadata.json`, are version-less and never
+  change meaning; deprecate, do not remove (see "Versions, terms and
+  identifiers" in DEVELOPMENT.md). Regenerate the terms page after changing
+  them.
 - Check external facts before writing them: DOIs, standard versions, schema
   `$id`s, licences, vocabulary terms. Do not invent identifiers, authors,
   licences or versions; ask, or leave a clearly marked `TODO:`.

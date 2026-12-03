@@ -3,16 +3,18 @@
 TODO: one paragraph on what this RO-Crate profile is for: which RO-Crates
 follow it, who makes them and who uses them.
 
-- Specification: TODO: the permalink, such as `https://w3id.org/<profile>/<version>`
-  (published from `docs/` on GitHub Pages)
-- Profile Crate: [`docs/profile/ro-crate-metadata.json`](docs/profile/ro-crate-metadata.json)
-- Version: TODO: 0.1, draft
+- Home page: TODO: the base IRI, such as `https://w3id.org/<profile>/`,
+  listing the released versions and the terms (published from `docs/` on
+  GitHub Pages)
+- Development version: [`docs/dev/`](docs/dev/index.md), with its
+  [Profile Crate](docs/dev/profile/ro-crate-metadata.json)
+- Terms: [`docs/terms/`](docs/terms/ro-crate-metadata.json)
 - Authors: TODO: names and ORCIDs
 
 ## Using the profile
 
-An RO-Crate follows this profile by listing the profile's IRI in the
-`conformsTo` of its root dataset, and meeting the specification's
+An RO-Crate follows this profile by listing the IRI of one of its released
+versions in the `conformsTo` of its root dataset, and meeting that version's
 requirements. Check a crate with the validators described in the
 specification.
 

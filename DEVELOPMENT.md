@@ -13,16 +13,22 @@ version. Parts of the template are still to be built (see the
    on the repository's front page. The new repository starts with one
    commit and no history from the template.
 3. In the new repository, replace the template's placeholders:
-   - `mkdocs.yml`: `site_name`, `site_description`, `repo_url`, and the
-     Signposting links under `extra.signposting` (the example in the comments
-     shows which).
+   - `mkdocs.yml`: `site_name`, `site_description`, `repo_url`, and under
+     `extra.profile` the `base` of the profile's IRIs (the w3id namespace, or
+     until it is registered the GitHub Pages URL, ending in `/`) and a short
+     `token` (see [Versions, terms and identifiers](#versions-terms-and-identifiers)).
+   - `docs/index.md`: the landing page, with the profile's name and purpose.
+   - `docs/dev/index.md`: the specification. Its front matter holds the
+     permalink and the Signposting links (`<base>dev`, licence, authors).
+   - `docs/terms/ro-crate-metadata.json`: the terms crate's name, IRI
+     (`<base>terms`) and licence; then regenerate the terms page with
+     `python scripts/profile_tool.py terms-page`.
    - `README.md`: replace it with `template-dev/README-profile.md` and fill
      in its `TODO:`s (what the profile is for, links, licence).
    - `LICENSE`: the profile's licence. The template is CC0 1.0, but a
      profile chooses its own; Apache-2.0 is suggested, with the text in
      `LICENSES/Apache-2.0.txt`. Keep `NOTICE` and `LICENSES/`: the files
      listed there keep their own licences.
-   - `docs/index.md`: the specification.
    - `masp/profile-text.md`: the name and version in the first heading of
      the rules page.
    - Delete `template-dev/`, which is only for maintaining the template.
@@ -148,14 +154,14 @@ Example prompts, from getting oriented to releasing:
   RO-Crate. Follow "Starting a new profile" in DEVELOPMENT.md: the profile is
   called Soil Sample Crate, its authors are me and (ORCID ...), and its
   licence is Apache-2.0. Ask me for anything else.*
-- *Draft the specification in docs/index.md: an overview, the intended use,
+- *Draft the specification in docs/dev/index.md: an overview, the intended use,
   and the requirements with MUST, SHOULD and MAY. Mark what you are unsure
   of with TODO.*
 - *Add a requirement that every Person in the crate has an affiliation to an
   Organization, then regenerate the SHACL and the rules page.*
 - *Which existing RO-Crate profiles could this profile build on with
   isProfileOf? Check that each one you suggest exists.*
-- *Create a minimal example crate in docs/examples/minimal/ and an invalid
+- *Create a minimal example crate in docs/dev/examples/minimal/ and an invalid
   fixture that breaks exactly one requirement, and validate both.*
 - *Run all the checks and explain each failure.*
 - *Prepare release 0.1.0 following DEVELOPMENT.md, in a branch. Do not tag
@@ -165,10 +171,16 @@ Example prompts, from getting oriented to releasing:
 
 | Path | What |
 |---|---|
-| `docs/index.md` | The specification |
-| `docs/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules: the source of the rules |
-| `docs/profile/shacl/<token>/<version>/` | SHACL generated from the MASP rules with `scripts/masp_to_shacl.py`; committed |
-| `docs/examples/<name>/` | Example RO-Crates that follow the profile, published on the site |
+| `docs/index.md` | The landing page: what the profile is, its versions, its terms |
+| `docs/dev/` | The development version: the draft of the next release, where all changes are made |
+| `docs/dev/index.md` | The specification |
+| `docs/dev/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules: the source of the rules |
+| `docs/dev/profile/shacl/<token>/dev/` | SHACL generated from the MASP rules with `scripts/masp_to_shacl.py`; committed |
+| `docs/dev/examples/<name>/` | Example RO-Crates that follow the profile, published on the site |
+| `docs/<version>/` | A released version: a frozen copy of `docs/dev/`, never changed |
+| `docs/terms/` | The terms, the same for every version: `ro-crate-metadata.json` (the source) and the generated `index.md` |
+| `w3id/` | The redirects to submit to w3id.org for permanent identifiers |
+| `scripts/profile_tool.py` | Releases a version, generates the terms page, and runs the release checks |
 | `tests/fixtures/<name>/` | Invalid RO-Crates, each breaking one requirement; not published |
 | `mkdocs.yml`, `overrides/main.html` | Site configuration and the FAIR Signposting `<link>`s in each page's `<head>` |
 | `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules |
@@ -183,10 +195,11 @@ Example prompts, from getting oriented to releasing:
 | `template-dev/` | Only for maintaining the template; deleted when a profile is set up |
 | `.agents/skills/` | RO-Crate skills for coding agents, pinned; updated with `gh skill install`, see [The RO-Crate skills](#the-ro-crate-skills) |
 
-`<token>` is a short name for the profile, such as `note-taking`, and
-`<version>` its version: rocrate-validator knows the profile as
-`<token>-<version>`, and requires the version to match the one in the profile
-IRI.
+`<token>` is a short name for the profile, such as `note-taking`, set in
+`mkdocs.yml`. rocrate-validator knows a released version as
+`<token>-<version>` and requires the version to match the one in the profile
+IRI; it knows the development version, whose IRI ends in `dev`, as
+`<token>`.
 
 Generated files (the site, rules pages, RO-Crate previews, SHACL) are not
 edited by hand: change their source and regenerate.
@@ -210,15 +223,19 @@ Before pushing, run the checks:
 npx --no-install markdownlint-cli2
 .venv/bin/mkdocs build --strict
 
-# regenerate the SHACL after changing the MASP rules; there should be no diff
-.venv/bin/python scripts/masp_to_shacl.py docs/profile/ro-crate-metadata.json \
-  docs/profile/shacl --token <token> --version <version>
+# after changing the MASP rules, regenerate the SHACL
+.venv/bin/python scripts/masp_to_shacl.py docs/dev/profile/ro-crate-metadata.json \
+  docs/dev/profile/shacl --token <token> --version dev
+# after changing the terms crate, regenerate the terms page
+.venv/bin/python scripts/profile_tool.py terms-page
+# released versions unchanged, terms not removed, SHACL and terms page up to date
+.venv/bin/python scripts/profile_tool.py check
 
 # each example must pass, each fixture must fail
-npx --no-install masp-validate docs/examples/<name>/ro-crate-metadata.json \
-  docs/profile/ro-crate-metadata.json
+npx --no-install masp-validate docs/dev/examples/<name>/ro-crate-metadata.json \
+  docs/dev/profile/ro-crate-metadata.json
 .venv/bin/rocrate-validator validate --no-paging \
-  --extra-profiles-path docs/profile/shacl -p <token>-<version> docs/examples/<name>
+  --extra-profiles-path docs/dev/profile/shacl -p <token> docs/dev/examples/<name>
 ```
 
 `--strict` turns warnings, such as a link to a page that does not exist,
@@ -236,7 +253,7 @@ reports confusing failures.
 The workflow also generates the rules page of each Profile Crate with
 `generate-masp-docs` and an RO-Crate preview of each `ro-crate-metadata.json`
 with `rochtml`; see `.github/workflows/pages.yml`. Until a Profile Crate
-exists in `docs/profile/`, the rules step only warns.
+exists, there is no rules page.
 
 *Planned* (template plan, phase 3): a single build script that runs every
 check, and runs in CI, so that local runs and CI do the same.
@@ -282,33 +299,101 @@ links are written into each page's `<head>`. A custom domain is set under
 *Settings → Pages → Custom domain*; for permanent identifiers use w3id
 instead (see below).
 
-## Releasing a version
+## Versions, terms and identifiers
 
-The workflow publishes only the development version, from `main`, at the
-root of the site. Serving each released version at its own path, from its git
-tag, is *planned* (template plan, phase 4); until then a release is a tagged commit
-with a DOI, and the site shows the latest `main`.
+The site has one landing page, one folder per version, and the terms:
+
+| Site path | IRI | Source |
+|---|---|---|
+| `/` | `<base>` | `docs/index.md`: what the profile is, its versions and terms |
+| `/dev/` | `<base>dev` | `docs/dev/`: the development version, the draft of the next release |
+| `/<version>/` | `<base><version>` | `docs/<version>/`: a released version, frozen |
+| `/terms/` | `<base>terms#<Name>` for each term | `docs/terms/ro-crate-metadata.json` |
+
+`<base>` is `extra.profile.base` in `mkdocs.yml`. A crate that follows the
+profile lists a version's IRI in `conformsTo`: a released one, or `<base>dev`
+while trying out the draft.
+
+**Released versions are frozen.** Releasing copies `docs/dev/` to
+`docs/<version>/`, which is then never changed, so every version stays
+online at its own address and its identifiers keep resolving. Fixes go into
+the next version. The check (`profile_tool.py check`, run in CI) fails if a
+released folder differs from its release tag.
+
+**Terms are outside the versions.** A term's IRI is `<base>terms#<Name>`,
+the same in every version, and a term never changes meaning. To replace a
+term, add the new one and mark the old one deprecated in the terms crate:
+`"owl:deprecated": true`, with `dct:isReplacedBy` the new term and
+`skos:historyNote` saying since when, for example:
+
+```json
+{
+  "@id": "<base>terms#OldNote",
+  "@type": ["DefinedTerm", "rdfs:Class"],
+  "name": "OldNote",
+  "termCode": "OldNote",
+  "description": "An earlier name for a lab note.",
+  "inDefinedTermSet": {"@id": "<base>terms"},
+  "owl:deprecated": true,
+  "dct:isReplacedBy": {"@id": "<base>terms#LabNote"},
+  "skos:historyNote": "Deprecated in 0.2."
+}
+```
+
+The check fails if a term of any released version is missing or lost a type,
+if a deprecated term has neither a replacement nor a note, or if a Profile
+Crate or example uses a term the terms crate does not define; it warns if a
+released term's definition changed.
+
+## Permanent identifiers (w3id)
+
+GitHub Pages URLs change if the repository moves, so register a namespace at
+[w3id.org](https://w3id.org/), such as `https://w3id.org/<profile>/`, before
+the first release:
+
+1. Fork [perma-id/w3id.org](https://github.com/perma-id/w3id.org) and add a
+   folder `<profile>/` with this repository's `w3id/.htaccess` and
+   `w3id/README.md`, replacing `PROFILE`, `OWNER` and `REPOSITORY`, and the
+   maintainers' contacts in the README.
+2. Open a pull request. The w3id maintainers review it, usually within days.
+3. Once merged, set `extra.profile.base` in `mkdocs.yml` to
+   `https://w3id.org/<profile>/`, replace the old base in `docs/dev/` and
+   `docs/terms/` (released versions keep theirs), regenerate the SHACL and
+   the terms page, and run the checks.
+
+The redirects send `https://w3id.org/<profile>/<path>` to the same path on
+GitHub Pages: the landing page, versions, `dev` and the terms page (a term's
+`#Name` is kept by the browser). A request for JSON-LD
+(`Accept: application/ld+json`) for a version or `dev` gets its Profile
+Crate, and for `terms` the terms crate.
+
+## Releasing a version
 
 Before the first release:
 
+- Register the w3id namespace (see [Permanent identifiers](#permanent-identifiers-w3id)),
+  so the released IRIs are permanent from the start.
 - Turn on the repository at Zenodo: log in at <https://zenodo.org/> with
   GitHub, open *Account → GitHub*, and flip the switch for the repository.
   Each GitHub release then becomes a new version of one Zenodo record with
   its own DOI. Zenodo takes the record's metadata from `CITATION.cff` (or
   `.zenodo.json`) in the tagged commit; *planned*: add `CITATION.cff`.
-- *Planned*: register the profile's w3id namespace with a pull request to
-  [perma-id/w3id.org](https://github.com/perma-id/w3id.org), redirecting
-  `https://w3id.org/<profile>/<version>` to the version's page.
 
 For each release:
 
-1. In a pull request, set the version and release date everywhere they
-   appear: the Profile Crate (`version`, `datePublished`,
-   `creativeWorkStatus`), the specification page, `CITATION.cff`, and the
-   SHACL folder (`shacl/<token>/<version>/`, which rocrate-validator requires
-   to match the profile IRI). Add a changelog entry. Run the checks.
-2. Merge it, then tag the merge commit on `main` with the version, and push
-   the tag:
+1. On a branch, freeze the development version:
+
+   ```sh
+   python scripts/profile_tool.py release <version>
+   ```
+
+   This copies `docs/dev/` to `docs/<version>/`, rewrites the IRIs from
+   `<base>dev` to `<base><version>`, sets the version, release date and
+   status in the copy's front matter and Profile Crate, generates its SHACL
+   in `profile/shacl/<token>/<version>/`, and lists the version on the
+   landing page. Review the result, add a changelog entry, run the checks,
+   and merge.
+2. Tag the merge commit on `main` with the version, and push the tag:
 
    ```sh
    git switch main && git pull
@@ -316,18 +401,15 @@ For each release:
    git push origin <version>
    ```
 
+   From then on the check fails if `docs/<version>/` changes.
 3. On GitHub, *Releases → Draft a new release*, choose the tag, and publish
    it. Zenodo mints the version DOI within a few minutes.
-4. Add the DOI where readers need it: the README and, in the next version's
-   pull request, the Profile Crate. A release cannot contain its own
-   GitHub-minted DOI; the Zenodo *concept* DOI, which always resolves to the
-   latest version, can be added after the first release. To have the DOI in
-   the released files, upload the release to Zenodo by hand instead of
-   through the GitHub integration, reserving the DOI on Zenodo's upload form
-   before writing it into the files.
-5. Start the next version on `main`: a new version number with a
-   pre-release marker, and `creativeWorkStatus` back to draft.
+4. Add the DOI where readers need it: the README and the development
+   version. A release cannot contain its own GitHub-minted DOI; the Zenodo
+   *concept* DOI, which always resolves to the latest version, can be added
+   after the first release. To have the DOI in the released files, upload
+   the release to Zenodo by hand instead of through the GitHub integration,
+   reserving the DOI on Zenodo's upload form before writing it into the
+   files.
 
-A released version never changes. Fixes go into a new version, and terms
-are never removed or redefined: deprecate them instead (see the template
-plan's [Terms outside the versioned profiles](https://github.com/stain/ro-crate-masp-profile-template/blob/main/template-dev/PLAN.md#terms-outside-the-versioned-profiles)).
+The development version continues in `docs/dev/`, unchanged by the release.

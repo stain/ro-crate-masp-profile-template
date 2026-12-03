@@ -1,22 +1,20 @@
-# RO-Crate profile template
+# TODO: profile name
 
-This page is a placeholder for a profile's specification. See
-`DEVELOPMENT.md` in the repository for how to start a profile from the
-template.
+TODO: one paragraph on what this RO-Crate profile is for.
 
-A profile made from this template starts with this page, which will hold:
+The profile is identified by its version: a crate that follows it lists the
+version's IRI in `conformsTo`. Released versions never change; terms are
+defined once for all versions.
 
-* the profile's name, version, permalink, status and authors;
-* links to its Profile Crate, the Profile Crate's preview and the rules
-  generated from its MASP rules;
-* the specification text, with requirement levels (MUST, SHOULD, MAY);
-* its terms, kept in a version-less namespace, and the external vocabularies
-  and standards it uses;
-* example RO-Crates.
+## Versions
 
-## Licence
+<!-- releases: "scripts/profile_tool.py release" adds each release here, newest first -->
+<!-- end of releases -->
 
-The template is dedicated to the public domain with CC0 1.0. A profile made
-from it chooses its own licence for the specification and the Profile Crate:
-the template suggests the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0),
-as the RO-Crate specification uses.
+* [Development version](dev/index.md): the draft of the next release.
+
+## Terms
+
+The profile's own [terms](terms/index.md) have identifiers that do not depend
+on the version: a term keeps its meaning in every version, and is deprecated
+rather than removed.

@@ -24,8 +24,12 @@ Take these from the task; ask for what is missing, and do not guess:
 - the licence (suggest Apache-2.0).
 
 If the user gives no IRI namespace, use the repository's GitHub Pages URL,
-`https://<owner>.github.io/<repository>/`, and mark it with `TODO:` as a
-placeholder for a permanent identifier (w3id) before the first release.
+`https://<owner>.github.io/<repository>/`, as the base, and mark it with
+`TODO:` as a placeholder for a w3id namespace before the first release. Set
+it, and a short token for the profile, under `extra.profile` in `mkdocs.yml`.
+The development version's IRI is then `<base>dev`, and terms are
+`<base>terms#<Name>` (see "Versions, terms and identifiers" in
+`DEVELOPMENT.md`). Do not release a version: that is the user's decision.
 
 ## Hello world
 
@@ -33,22 +37,26 @@ Keep the first draft small: one requirement that works end to end is the
 goal, not a complete profile.
 
 1. Follow "Starting a new profile" in `DEVELOPMENT.md`: fill in
-   `mkdocs.yml`, replace `README.md` with `template-dev/README-profile.md`
-   and fill it in, set `LICENSE`, update `masp/profile-text.md`, and delete
-   `template-dev/`.
-2. Write `docs/index.md`: the name, version 0.1 (draft), authors, licence, a
-   short overview, and one requirement in MUST/SHOULD language: the root data
-   entity of a conforming crate MUST have a `name`, a `description` and a
-   `license`, and MUST list the profile's IRI in `conformsTo`.
-3. Write the Profile Crate, `docs/profile/ro-crate-metadata.json`
-   (RO-Crate 1.3, root typed `["Dataset", "Profile"]`), with MASP rules for
-   that one requirement.
+   `mkdocs.yml`, the landing page `docs/index.md`, the terms crate, replace
+   `README.md` with `template-dev/README-profile.md` and fill it in, set
+   `LICENSE`, update `masp/profile-text.md`, and delete `template-dev/`.
+2. Write the specification, `docs/dev/index.md` (keep and fill in its front
+   matter): the name, authors, licence, a short overview, and one
+   requirement in MUST/SHOULD language: the root data entity of a conforming
+   crate MUST have a `name`, a `description` and a `license`, and MUST list
+   the profile's IRI in `conformsTo`.
+3. Write the Profile Crate, `docs/dev/profile/ro-crate-metadata.json`
+   (RO-Crate 1.3, root `<base>dev` typed `["Dataset", "Profile"]`, version
+   `dev`), with MASP rules for that one requirement.
 4. Generate SHACL from it with `scripts/masp_to_shacl.py` into
-   `docs/profile/shacl/<token>/<version>/`; never write SHACL by hand.
-5. Add one valid example crate, `docs/examples/hello-world/`, and one invalid
-   fixture that breaks exactly one rule, `tests/fixtures/<what-it-breaks>/`.
+   `docs/dev/profile/shacl/` (`--token <token> --version dev`); never write
+   SHACL by hand.
+5. Add one valid example crate, `docs/dev/examples/hello-world/`, and one
+   invalid fixture that breaks exactly one rule,
+   `tests/fixtures/<what-it-breaks>/`.
 6. Run the checks in "Building and checking locally" in `DEVELOPMENT.md`:
-   markdownlint, `mkdocs build --strict`, and `masp-validate` and
+   markdownlint, `profile_tool.py check`, `mkdocs build --strict`, and
+   `masp-validate` and
    rocrate-validator on the example (must pass) and the fixture (must fail).
    The tools are already installed (`npx --no-install`, and Python's
    `rocrate-validator` and `mkdocs`); if one is missing, run `npm ci` and

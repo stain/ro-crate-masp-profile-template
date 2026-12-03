@@ -8,24 +8,24 @@ theme:
 # Payload files of example RO-Crates are published as they are, not rendered as pages
 # (the build workflow copies them into the site)
 exclude_docs: |
-  examples/**/*.md
-  modules/*/example*/**/*.md
+  */examples/**/*.md
 extra_css:
   - stylesheets/extra.css
+# Released versions are not in the navigation: the home page lists them.
 nav:
-  - Specification: index.md
-# FAIR Signposting links in the pages' <head> (overrides/main.html), keyed by the page's
-# source path: the Profile Crate (describedby), the permalink (cite-as), the licence of the
-# page and the authors. For example:
-#   index.md:
-#     - {rel: describedby, href: profile/ro-crate-metadata.json, type: application/ld+json, profile: 'https://w3id.org/ro/crate'}
-#     - {rel: cite-as, href: 'https://w3id.org/<profile>/<version>'}
-#     - {rel: license, href: 'http://spdx.org/licenses/Apache-2.0'}
-#     - {rel: type, href: 'https://schema.org/CreativeWork'}
-#     - {rel: type, href: 'https://schema.org/AboutPage'}
-#     - {rel: author, href: 'https://orcid.org/<orcid>'}
+  - Home: index.md
+  - Development version: dev/index.md
+  - Terms: terms/index.md
 extra:
-  signposting: {}
+  # Read by scripts/release.py and scripts/check_release.py (see DEVELOPMENT.md).
+  profile:
+    # TODO: the base of the profile's IRIs, ending in "/": the w3id namespace once
+    # registered, such as https://w3id.org/<profile>/, until then the GitHub Pages URL.
+    # Versions are <base><version>, the development version <base>dev, and terms
+    # <base>terms#<Name>.
+    base: https://example.org/TODO-profile/
+    # TODO: a short name, used for the SHACL folders and by rocrate-validator
+    token: TODO-profile
 plugins:
   - search
   - mermaid2:

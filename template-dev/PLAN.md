@@ -586,16 +586,23 @@ the shapes.
    - [ ] A minimal example profile ("example-profile") with one class rule, one
      term, one example crate and one invalid fixture, end to end.
 2. **Terms**
-   - [ ] Terms crate and terms page, with the deprecation convention.
+   - [x] Terms crate (`docs/terms/ro-crate-metadata.json`) and generated terms
+     page, hash IRIs `<base>terms#Name`, deprecation with `owl:deprecated`,
+     `dct:isReplacedBy` and `skos:historyNote`, and a check that released
+     terms are never removed (2026-12-03).
    - [ ] Rules accepting term values by IRI; check that every term used is defined.
 3. **Checks and CI**
    - [ ] `check_crates.py` and the validation steps; build script shared by CI and
      local use.
    - [ ] Pull request builds with an uploaded preview.
 4. **Releases**
-   - [ ] Reshape `pages.yml` to build versions from tags into their own paths,
-     with a version-less landing page (see [Released profiles](#released-profiles)).
-   - [ ] Draft the w3id `.htaccess`; DOI on release; `CITATION.cff`.
+   - [x] Versions as frozen folders (`docs/<version>/`, copied from
+     `docs/dev/` by `scripts/profile_tool.py release`), a landing page listing
+     them, and checks that released folders match their tags (2026-12-03).
+   - [x] Draft the w3id `.htaccess` (tested on Apache 2.4) and README, with
+     instructions in DEVELOPMENT.md (2026-12-03).
+   - [ ] DOI on release; `CITATION.cff`; links between versions
+     (`pav:previousVersion`, `dct:isVersionOf`) in the Profile Crates.
 5. **Modules**
    - [ ] Optional modules driven by a config list.
 6. **Template mechanics**
@@ -656,6 +663,20 @@ Record each decision here with its date and reason.
   `copilot-setup-steps.yml` (it runs before the agent's firewall), and each
   profile adds `w3id.org`, `www.researchobject.org` and `unpkg.com` to its
   Copilot firewall allowlist, which a template cannot ship.
+
+- 2026-12-03: Released versions are frozen folders, `docs/<version>/`,
+  copied from the development version `docs/dev/` (IRI `<base>dev`), so every
+  version stays browseable and its IRIs resolve on GitHub Pages; CI fails if a
+  released folder differs from its tag. Chosen over building from tags or
+  keeping built sites as release assets. rocrate-validator accepts the
+  development version as profile `<token>` (no version), released ones as
+  `<token>-<version>`.
+- 2026-12-03: Term IRIs are hash IRIs, `<base>terms#Name`: they resolve on
+  GitHub Pages and through one w3id rule. The terms crate is the source; the
+  terms page is generated from it and committed.
+- 2026-12-03: Page metadata (version, status, permalink, Signposting) moves to
+  each page's front matter, read by `overrides/main.html`, so it travels with
+  a frozen copy.
 
 ## First Copilot test (2026-12-03)
 

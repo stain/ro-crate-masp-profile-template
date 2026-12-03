@@ -1,5 +1,6 @@
-# Copied from Five-Safes-RO-Crate and generalised. TODO (template-dev/PLAN.md phase 4): build each
-# released version from its git tag into its own path, next to the development version.
+# Copied from Five-Safes-RO-Crate and generalised. The site holds the landing page, the
+# development version (docs/dev/), every released version as a frozen folder
+# (docs/<version>/) and the version-less terms (docs/terms/); see DEVELOPMENT.md.
 name: Build and deploy documentation
 
 on:
@@ -16,17 +17,14 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # Profile Crates to document, one per line: the crate's folder under docs/ and the
-  # template of its rules page. TODO (template-dev/PLAN.md phase 5): read these from a config file.
-  PROFILE_CRATES: |
-    profile masp/profile-text.md
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # the release checks compare released folders and terms with the release tags
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -41,29 +39,27 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements.txt
+      - name: Check releases and terms
+        run: python scripts/profile_tool.py check
       - run: python -m mkdocs build --strict
       - name: Generate documentation of the MASP rules
         run: |
-          echo "$PROFILE_CRATES" | while read -r folder template; do
-            [ -n "$folder" ] || continue
-            if [ ! -f "site/$folder/ro-crate-metadata.json" ]; then
-              echo "::warning::No Profile Crate in docs/$folder, skipping its rules page"
-              continue
-            fi
-            work="$RUNNER_TEMP/masp/$folder"
-            mkdir -p "$work" "site/$folder/rules"
-            cp "site/$folder/ro-crate-metadata.json" "$work/"
+          # one rules page for the Profile Crate of each version, in <version>/profile/rules/
+          find site -path 'site/*/profile/ro-crate-metadata.json' | while read -r crate; do
+            folder=$(dirname "$crate")
+            work="$RUNNER_TEMP/masp/${folder#site/}"
+            mkdir -p "$work" "$folder/rules"
+            cp "$crate" "$work/"
             npx --no-install generate-masp-docs \
-              "$work/ro-crate-metadata.json" "$template" "$work/profile-documentation.md"
+              "$work/ro-crate-metadata.json" masp/profile-text.md "$work/profile-documentation.md"
             # the page sits one level below the Profile Crate it documents
             sed 's|rel="describedby" href="ro-crate-metadata.json"|rel="describedby" href="../ro-crate-metadata.json"|' \
-              "$work/index.html" > "site/$folder/rules/index.html"
+              "$work/index.html" > "$folder/rules/index.html"
           done
       - name: Copy the Markdown payload files of examples
         run: |
           # mkdocs.yml excludes them so they are not rendered as pages
-          (cd docs && find . -path './examples/*' -name '*.md' -o -path './modules/*/example*/*' -name '*.md' \
-            | xargs -r cp --parents -t ../site/)
+          (cd docs && find . -path './*/examples/*' -name '*.md' | xargs -r cp --parents -t ../site/)
       - name: Generate RO-Crate previews
         run: |
           find site -name ro-crate-metadata.json | while read -r crate; do
