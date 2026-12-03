@@ -1,4 +1,4 @@
-# Copied from Five-Safes-RO-Crate and generalised. TODO (PLAN.md phase 4): build each
+# Copied from Five-Safes-RO-Crate and generalised. TODO (template-dev/PLAN.md phase 4): build each
 # released version from its git tag into its own path, next to the development version.
 name: Build and deploy documentation
 
@@ -18,7 +18,7 @@ concurrency:
 
 env:
   # Profile Crates to document, one per line: the crate's folder under docs/ and the
-  # template of its rules page. TODO (PLAN.md phase 5): read these from a config file.
+  # template of its rules page. TODO (template-dev/PLAN.md phase 5): read these from a config file.
   PROFILE_CRATES: |
     profile masp/profile-text.md
 
@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
       - name: Check Markdown
-        run: npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md'
+        run: npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

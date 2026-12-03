@@ -41,7 +41,7 @@ read it, and do not commit it here. The paths in
 
 - Pushed to <https://github.com/stain/ro-crate-masp-profile-template>
   (`main`). GitHub Pages still has to be enabled with *Settings → Pages →
-  Source: GitHub Actions*; see [DEVELOPMENT.md](DEVELOPMENT.md), which also
+  Source: GitHub Actions*; see [DEVELOPMENT.md](../DEVELOPMENT.md), which also
   has the branch, build and release steps.
 - Checked locally: markdownlint, `mkdocs build --strict`, and the workflow's
   rules page, example copy and preview steps (with the ARP Profile Crate as a
@@ -141,7 +141,7 @@ For someone starting a new profile, the template should give, ready to edit:
 ## Licences
 
 - The template itself, including the copied workflow and mkdocs
-  configuration, is dedicated to the public domain with [CC0 1.0](LICENSE).
+  configuration, is dedicated to the public domain with [CC0 1.0](../LICENSE).
   The exceptions keep their sources' licences, listed in `NOTICE` with the
   texts in `LICENSES/`: `scripts/masp_to_shacl.py` is Apache-2.0 (from
   ro-crate-skills), and `scripts/fix_xlsx_sync.py` and
@@ -164,7 +164,8 @@ placeholders.
 
 ```text
 AGENTS.md, CLAUDE.md          # agent card (CLAUDE.md imports AGENTS.md)
-README.md, PLAN.md, CITATION.cff, LICENSE   # the profile's licence, Apache-2.0 suggested
+README.md, CITATION.cff, LICENSE   # the profile's licence, Apache-2.0 suggested
+template-dev/                 # maintaining the template (PLAN.md); deleted in profiles made from it
 mkdocs.yml                    # nav, exclude_docs for example payloads, extra.signposting
 overrides/main.html           # Signposting <link>s from extra.signposting
 requirements.txt              # mkdocs and plugins, pinned
@@ -629,6 +630,14 @@ Record each decision here with its date and reason.
   since updated to release v0.3.2)
   and `fix_xlsx_sync.py` (from Five Safes) in `scripts/`, keeping their
   licences (Apache-2.0 and MIT). The stylesheet from Five Safes is MIT.
+- 2026-12-03: Keep what is only for maintaining the template (this plan) in
+  `template-dev/`, which a profile made from the template deletes. The root
+  `AGENTS.md` is written for working on a profile, with a short section for
+  maintaining the template, so an agent in a new copy writes the profile
+  instead of continuing this plan.
+- 2026-12-03: Commit the agent skills of ro-crate-skills in `.agents/skills/`,
+  pinned to a release (v0.3.2) with `gh skill install`, so GitHub Copilot's
+  cloud agent and other agents have them without installing anything.
 
 ## Open questions
 

@@ -1,7 +1,8 @@
 # RO-Crate profile template
 
-This page is a placeholder for a profile's specification. See `PLAN.md` in
-the repository for how the template will be built.
+This page is a placeholder for a profile's specification. See
+`DEVELOPMENT.md` in the repository for how to start a profile from the
+template.
 
 A profile made from this template starts with this page, which will hold:
 

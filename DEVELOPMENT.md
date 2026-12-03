@@ -2,8 +2,8 @@
 
 How to start a profile from this template, build and check it, work with
 branches and pull requests, publish it on GitHub Pages and release a
-version. Parts of the template are still to be built (see [PLAN.md](PLAN.md)):
-steps that depend on them are marked *planned*.
+version. Parts of the template are still to be built (see the
+[template's plan](https://github.com/stain/ro-crate-masp-profile-template/blob/main/template-dev/PLAN.md)): steps that depend on them are marked *planned*.
 
 ## Starting a new profile
 
@@ -24,9 +24,11 @@ steps that depend on them are marked *planned*.
    - `docs/index.md`: the specification.
    - `masp/profile-text.md`: the name and version in the first heading of
      the rules page.
+   - Delete `template-dev/`, which is only for maintaining the template.
+     `AGENTS.md` uses it to tell that the profile is not set up yet.
 4. Enable GitHub Pages (see [Publishing on GitHub Pages](#publishing-on-github-pages)).
 
-*Planned* (PLAN.md phase 6): a setup script or copier template that fills in
+*Planned* (template plan, phase 6): a setup script or copier template that fills in
 the names, IRIs, licence and authors in one step.
 
 ## Repository layout
@@ -39,7 +41,8 @@ the names, IRIs, licence and authors in one step.
 | `scripts/` | `masp_to_shacl.py` (SHACL from MASP rules) and `fix_xlsx_sync.py` (spreadsheet sync) |
 | `.github/workflows/pages.yml` | Checks, builds and deploys the site |
 | `requirements.txt` | Python packages for the site |
-| `AGENTS.md`, `PLAN.md` | Instructions for coding agents, and the plan with its decisions |
+| `AGENTS.md` | Instructions for coding agents (`CLAUDE.md` imports it) |
+| `template-dev/` | Only for maintaining the template; deleted when a profile is set up |
 | `.agents/skills/` | RO-Crate skills for coding agents, pinned; installed and updated with `gh skill install`, see the README |
 
 Generated files (the site, rules pages, RO-Crate previews, SHACL) are not
@@ -58,7 +61,7 @@ python -m venv .venv
 Before pushing, run the checks the workflow runs:
 
 ```sh
-npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md'
+npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md'
 .venv/bin/mkdocs build --strict
 ```
 
@@ -71,7 +74,7 @@ with `rochtml`; the commands, with their pinned versions, are in
 `.github/workflows/pages.yml`. Until a Profile Crate exists in
 `docs/profile/`, the rules step only warns.
 
-*Planned* (PLAN.md phase 3): a single build script that runs every check,
+*Planned* (template plan, phase 3): a single build script that runs every check,
 including `masp-validate` and rocrate-validator on the examples and fixtures,
 so that local runs and CI do the same.
 
@@ -120,7 +123,7 @@ instead (see below).
 
 The workflow publishes only the development version, from `main`, at the
 root of the site. Serving each released version at its own path, from its git
-tag, is *planned* (PLAN.md phase 4); until then a release is a tagged commit
+tag, is *planned* (template plan, phase 4); until then a release is a tagged commit
 with a DOI, and the site shows the latest `main`.
 
 Before the first release:
@@ -163,5 +166,5 @@ For each release:
    pre-release marker, and `creativeWorkStatus` back to draft.
 
 A released version never changes. Fixes go into a new version, and terms
-are never removed or redefined: deprecate them instead (PLAN.md,
-[Terms outside the versioned profiles](PLAN.md#terms-outside-the-versioned-profiles)).
+are never removed or redefined: deprecate them instead (see the template
+plan's [Terms outside the versioned profiles](https://github.com/stain/ro-crate-masp-profile-template/blob/main/template-dev/PLAN.md#terms-outside-the-versioned-profiles)).

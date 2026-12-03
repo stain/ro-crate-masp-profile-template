@@ -7,7 +7,7 @@ generate SHACL shapes for [rocrate-validator](https://github.com/crs4/rocrate-va
 rules pages and previews, published with mkdocs on GitHub Pages.
 
 It has the mkdocs setup and GitHub Actions workflow, but no profile yet: see
-[PLAN.md](PLAN.md). [DEVELOPMENT.md](DEVELOPMENT.md) explains how to start a
+[template-dev/PLAN.md](template-dev/PLAN.md). [DEVELOPMENT.md](DEVELOPMENT.md) explains how to start a
 profile, build and check it, publish it on GitHub Pages and release it.
 Agents start with [AGENTS.md](AGENTS.md).
 
@@ -100,10 +100,8 @@ rather than invent identifiers, DOIs, licences or authors.
 
 Example prompts, from getting oriented to releasing:
 
-- *Read AGENTS.md and PLAN.md, then tell me where the template stands and
-  what the next step is.*
-- *Carry out the next step of PLAN.md phase 1. Ask me the open questions it
-  needs before you change anything.*
+- *Read AGENTS.md and DEVELOPMENT.md, then tell me how this repository is
+  set up and what I need to decide to start my profile.*
 - *This repository is now the profile for describing soil samples in
   RO-Crate. Follow "Starting a new profile" in DEVELOPMENT.md: the profile is
   called Soil Sample Crate, its authors are me and (ORCID ...), and its
