@@ -36,8 +36,8 @@ you edit and what is generated from them. Parts of the template are still to be 
    - `docs/dev/entities/`: the hello world page `Root.md`, for the root
      dataset, to adapt (see [Describing entities](#describing-entities)), with the example in
      `docs/dev/examples/hello-world/` and the fixture in `tests/fixtures/`.
-   - `docs/terms/ro-crate-metadata.json`: the terms crate's name, IRI
-     (`<base>terms`) and licence.
+   - `docs/terms/index.md`: the terms page's heading (the term set's name),
+     first paragraph and the licence in its front matter.
    - Then replace `https://example.org/TODO-profile/` everywhere with the
      base, and run `python scripts/profile_tool.py generate`.
    - `README.md`: replace it with `template-dev/README-profile.md` and fill
@@ -90,7 +90,7 @@ changes:
    | The profile's name, description, licence or authors | the front matter (between the `---` lines) of `docs/dev/index.md` |
    | A kind of entity and its properties | its page `docs/dev/entities/<Name>.md`, or add a new one (see [Describing entities](#describing-entities)) |
    | Where a type or property outside schema.org comes from | `docs/dev/entities/context.yaml` |
-   | A term of the profile's own | `docs/terms/ro-crate-metadata.json` (see below) |
+   | A term of the profile's own | the table in `docs/terms/index.md` (see below) |
    | Examples and invalid test crates | `docs/dev/examples/<name>/`, `tests/fixtures/<name>/` |
 
 2. **Regenerate** (needs only the Python packages, see
@@ -101,7 +101,7 @@ changes:
    ```
 
    This rewrites the Profile Crate with its MASP rules and the SHACL in
-   `docs/dev/profile/`, and the terms page `docs/terms/index.md`. Never edit
+   `docs/dev/profile/`, and the terms crate `docs/terms/ro-crate-metadata.json`. Never edit
    those by hand; a hand edit is lost at the next `generate`. Changing only
    the text of the specification needs no `generate`.
 
@@ -118,7 +118,7 @@ changes:
    [Building and checking locally](#building-and-checking-locally).
 
 4. **Commit your source changes together with the regenerated files**
-   (`docs/dev/profile/`, `docs/terms/index.md`), and push or open a pull
+   (`docs/dev/profile/`, `docs/terms/ro-crate-metadata.json`), and push or open a pull
    request.
 
 Everything else is made by the GitHub workflow when it builds the site: the
@@ -138,27 +138,47 @@ If you make a property required (MUST), the examples must have it, or
 `validate` fails; add a fixture without it, so the rule is tested.
 
 **Adding a term.** Use a schema.org or other existing term when one fits;
-add a term of the profile's own only when none does. Add it to the `@graph`
-of `docs/terms/ro-crate-metadata.json`, with `<base>` from
-`extra.profile.base` in `mkdocs.yml`:
+add a term of the profile's own only when none does. Add a row to a table in
+`docs/terms/index.md` with these columns (the page may have several such
+tables, such as one for classes and one for properties):
 
-```json
-{
-  "@id": "<base>terms#LabNote",
-  "@type": ["DefinedTerm", "rdfs:Class"],
-  "name": "LabNote",
-  "termCode": "LabNote",
-  "description": "A note taken while working in the lab.",
-  "inDefinedTermSet": {"@id": "<base>terms"}
-}
+```markdown
+| Term      | Kind     | Description                            | Mappings              | Status |
+|-----------|----------|----------------------------------------|-----------------------|--------|
+| `LabNote` | class    | A note taken while working in the lab. | close: schema:Article |        |
+| `hasNote` | property | A lab note about this sample.          |                       |        |
 ```
 
-Use `rdfs:Class` for a type and `rdf:Property` for a property. To use the
-term on an entity page, map its name to its IRI under `terms:` in
-`docs/dev/entities/context.yaml` (`LabNote: <base>terms#LabNote`). Then run
-`generate`, which adds it to the terms page. Once released, a term is never
-removed or changed in meaning: see
-[Versions, terms and identifiers](#versions-terms-and-identifiers).
+- **Term**: the name, used in crates and on entity pages; the term's IRI is
+  `<base>terms#<Term>`, with `<base>` from `extra.profile.base` in
+  `mkdocs.yml`.
+- **Kind**: `class` (a type), `property`, or `value` (a term used as a value,
+  such as one of a list of kinds).
+- **Description**: its definition, one sentence or two.
+- **Mappings** (optional): related terms in other vocabularies, as
+  `exact:`, `close:`, `broad:`, `narrow:` or `related:` followed by one or
+  more terms separated by commas, several separated by `;`, such as
+  `close: schema:Article; broad: prov:Entity`. They become SKOS mappings
+  (`skos:closeMatch`, ...). A term is `prefix:name` or `<https://...>`;
+  `schema`, `rdf`, `rdfs`, `owl`, `skos`, `dct` and `prov` are known, others
+  go under `prefixes:` in the page's front matter.
+- **Status**: empty, or for a term no longer to be used
+  `deprecated in <version>, replaced by <Term>` (see
+  [Versions, terms and identifiers](#versions-terms-and-identifiers)).
+
+The heading of the page is the term set's name, the paragraph after it its
+description, and the front matter holds its licence and date. `generate`
+writes the terms crate, `docs/terms/ro-crate-metadata.json`, from the
+tables, and the site gives each row the anchor its IRI ends in.
+
+Entity pages can then use the term by its name (`types: [CreativeWork,
+LabNote]`, or `hasNote` in the Property column), without an entry in
+`context.yaml` (which, if it lists the same name, wins). The Profile Crate
+describes the term set and copies the description of each term its rules
+use, so a released version records the definitions it was made with. A crate
+that uses the terms must map them in its own `@context`, such as
+`{"LabNote": "<base>terms#LabNote"}`. Once released, a term is never
+removed or changed in meaning.
 
 ## Working with a coding agent
 
@@ -287,9 +307,10 @@ Example prompts, from getting oriented to releasing:
 | `docs/dev/profile/shacl/<token>/dev/` | SHACL generated from the MASP rules; committed |
 | `docs/dev/examples/<name>/` | Example RO-Crates that follow the profile, published on the site |
 | `docs/<version>/` | A released version: a frozen copy of `docs/dev/`, never changed |
-| `docs/terms/` | The terms, the same for every version: `ro-crate-metadata.json` (the source) and the generated `index.md` |
+| `docs/terms/` | The terms, the same for every version: `index.md` (the source, a table of terms) and the generated terms crate `ro-crate-metadata.json` |
+| `hooks/terms.py` | Gives each term on the terms page the anchor its IRI ends in |
 | `w3id/` | The redirects to submit to w3id.org for permanent identifiers |
-| `scripts/profile_tool.py` | Generates the Profile Crate, SHACL and terms page; releases a version; runs the checks and validators |
+| `scripts/profile_tool.py` | Generates the Profile Crate, SHACL and terms crate; releases a version; runs the checks and validators |
 | `tests/fixtures/<name>/` | Invalid RO-Crates, each breaking one requirement; not published |
 | `mkdocs.yml`, `overrides/main.html` | Site configuration and the FAIR Signposting `<link>`s in each page's `<head>` |
 | `docs/.nav.yml`, `docs/<version>/.nav.yml` | The site's menu: released versions are added to it by pattern, with no edit |
@@ -336,7 +357,7 @@ npx --no-install markdownlint-cli2
 .venv/bin/mkdocs build --strict
 
 # after changing an entity page, the specification's front matter or the terms:
-# regenerate the Profile Crate, its SHACL and the terms page
+# regenerate the Profile Crate, its SHACL and the terms crate
 .venv/bin/python scripts/profile_tool.py generate
 # generated files up to date, released versions unchanged, terms not removed
 .venv/bin/python scripts/profile_tool.py check
@@ -493,7 +514,7 @@ The site has one landing page, one folder per version, and the terms:
 | `/` | `<base>` | `docs/index.md`: what the profile is, its versions and terms |
 | `/dev/` | `<base>dev` | `docs/dev/`: the development version, the draft of the next release |
 | `/<version>/` | `<base><version>` | `docs/<version>/`: a released version, frozen |
-| `/terms/` | `<base>terms#<Name>` for each term | `docs/terms/ro-crate-metadata.json` |
+| `/terms/` | `<base>terms#<Name>` for each term | `docs/terms/index.md` |
 
 `<base>` is `extra.profile.base` in `mkdocs.yml`. A crate that follows the
 profile lists a version's IRI in `conformsTo`: a released one, or `<base>dev`
@@ -507,28 +528,21 @@ released folder differs from its release tag.
 
 **Terms are outside the versions.** A term's IRI is `<base>terms#<Name>`,
 the same in every version, and a term never changes meaning. To replace a
-term, add the new one and mark the old one deprecated in the terms crate:
-`"owl:deprecated": true`, with `dct:isReplacedBy` the new term and
-`skos:historyNote` saying since when, for example:
+term, add the new one and mark the old one deprecated in its Status column,
+with the version it is deprecated in and the term that replaces it:
 
-```json
-{
-  "@id": "<base>terms#OldNote",
-  "@type": ["DefinedTerm", "rdfs:Class"],
-  "name": "OldNote",
-  "termCode": "OldNote",
-  "description": "An earlier name for a lab note.",
-  "inDefinedTermSet": {"@id": "<base>terms"},
-  "owl:deprecated": true,
-  "dct:isReplacedBy": {"@id": "<base>terms#LabNote"},
-  "skos:historyNote": "Deprecated in 0.2."
-}
+```markdown
+| `OldNote` | class | An earlier name for a lab note. | | deprecated in 0.2, replaced by `LabNote` |
 ```
 
+In the terms crate this becomes `"owl:deprecated": true`, `dct:isReplacedBy`
+the new term and `skos:historyNote` "Deprecated in 0.2.". A term with no
+successor is `deprecated in 0.2`.
+
 The check fails if a term of any released version is missing or lost a type,
-if a deprecated term has neither a replacement nor a note, or if a Profile
-Crate or example uses a term the terms crate does not define; it warns if a
-released term's definition changed.
+or if a Profile Crate or example uses a term the terms page does not define;
+it warns if a released term's description changed. `generate` fails on a
+row it cannot read, naming the term and the problem.
 
 ## Permanent identifiers (w3id)
 
@@ -544,7 +558,7 @@ the first release:
 3. Once merged, set `extra.profile.base` in `mkdocs.yml` to
    `https://w3id.org/<profile>/`, replace the old base in `docs/dev/` and
    `docs/terms/` (released versions keep theirs), regenerate the SHACL and
-   the terms page, and run the checks.
+   the terms crate, and run the checks.
 
 The redirects send `https://w3id.org/<profile>/<path>` to the same path on
 GitHub Pages: the landing page, versions, `dev` and the terms page (a term's

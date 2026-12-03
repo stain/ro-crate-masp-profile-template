@@ -39,12 +39,12 @@ jobs:
           python-version: '3.12'
           cache: pip
       - run: python -m pip install -r requirements.txt
-      - name: Regenerate the Profile Crate, SHACL and terms page
+      - name: Regenerate the Profile Crate, SHACL and terms crate
         # the checks and the site use files generated from the sources, even if the committed
         # ones are out of date; a warning says so, and the Regenerate profile workflow fixes it
         run: |
           python scripts/profile_tool.py generate
-          stale=$(git status --porcelain -- docs/dev/profile docs/terms/index.md)
+          stale=$(git status --porcelain -- docs/dev/profile docs/terms/ro-crate-metadata.json)
           if [ -n "$stale" ]; then
             message="The committed generated files are out of date: run python scripts/profile_tool.py generate and commit, or run Actions → Regenerate profile on this branch. The regenerated files are in the regenerated-files artifact."
             echo "::warning title=Generated files out of date::$message"
@@ -58,7 +58,7 @@ jobs:
           name: regenerated-files
           path: |
             docs/dev/profile/
-            docs/terms/index.md
+            docs/terms/ro-crate-metadata.json
       - name: Check generated files, releases and terms
         run: python scripts/profile_tool.py check
       - name: Validate the examples and fixtures

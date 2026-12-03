@@ -14,6 +14,7 @@ exclude_docs: |
 # by this hook, where it has the line <!-- entities -->
 hooks:
   - hooks/entities.py
+  - hooks/terms.py
 extra_css:
   - stylesheets/extra.css
 # The navigation menu is in docs/.nav.yml and docs/<version>/.nav.yml (awesome-nav plugin),

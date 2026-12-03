@@ -72,10 +72,11 @@ before changing rules.
 
 - The entity pages (`docs/dev/entities/*.md`, see "Describing entities" in
   DEVELOPMENT.md) and the profile metadata in the front matter of
-  `docs/dev/index.md` are the source. The Profile Crate with its MASP rules,
-  the SHACL and the terms page are generated from them with
+  `docs/dev/index.md` are the source, and the table of terms in
+  `docs/terms/index.md`. The Profile Crate with its MASP rules,
+  the SHACL and the terms crate are generated from them with
   `python scripts/profile_tool.py generate`: never edit generated files
-  (Profile Crate, SHACL, terms page, rules pages, previews) by hand.
+  (Profile Crate, SHACL, terms crate, rules pages, previews) by hand.
 - After changing an entity page, the profile metadata, a term or an example, run
   `generate`, then the checks in
   DEVELOPMENT.md ("Building and checking locally"): markdownlint,
@@ -92,10 +93,9 @@ before changing rules.
 - Work in `docs/dev/`, the development version. Never change a released
   version, `docs/<version>/`: fixes go into the next release. Release only
   when the user asks, with `python scripts/profile_tool.py release <version>`.
-- Terms, in `docs/terms/ro-crate-metadata.json`, are version-less and never
+- Terms, in the table of `docs/terms/index.md`, are version-less and never
   change meaning; deprecate, do not remove (see "Versions, terms and
-  identifiers" in DEVELOPMENT.md). Regenerate the terms page after changing
-  them.
+  identifiers" in DEVELOPMENT.md). Regenerate after changing them.
 - Check external facts before writing them: DOIs, standard versions, schema
   `$id`s, licences, vocabulary terms. Do not invent identifiers, authors,
   licences or versions; ask, or leave a clearly marked `TODO:`.

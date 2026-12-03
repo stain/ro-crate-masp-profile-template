@@ -31,8 +31,8 @@ another kind of entity, an identifier, one of a fixed set).
   `docs/dev/entities/context.yaml` with its checked IRI.
 - If the value is another kind of entity the profile does not describe yet,
   say so, and offer to add it (the *add-entity* agent's instructions).
-- If no existing property fits, propose a term of the profile's own (in
-  `docs/terms/`) and ask before adding it.
+- If no existing property fits, propose a term of the profile's own (a row
+  in the table of `docs/terms/index.md`) and ask before adding it.
 
 ## Write
 

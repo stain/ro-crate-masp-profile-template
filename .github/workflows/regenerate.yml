@@ -1,5 +1,5 @@
-# Regenerates the Profile Crate, its SHACL and the terms page from the entity pages,
-# the specification's front matter and the terms, for those who cannot run
+# Regenerates the Profile Crate, its SHACL and the terms crate from the entity pages,
+# the specification's front matter and the terms page, for those who cannot run
 # scripts/profile_tool.py generate themselves: Actions → Regenerate profile → Run
 # workflow, choosing the branch. It commits the result to that branch, if anything
 # changed, and starts the build of the site on it.
@@ -26,14 +26,14 @@ jobs:
       - name: Commit and push
         id: commit
         run: |
-          git add -A docs/dev/profile docs/terms/index.md
+          git add -A docs/dev/profile docs/terms/ro-crate-metadata.json
           if git diff --cached --quiet; then
             echo "The generated files are already up to date; nothing to commit." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Regenerate the Profile Crate, SHACL and terms page"
+          git commit -m "Regenerate the Profile Crate, SHACL and terms crate"
           # a protected branch (such as main with a ruleset) refuses this push:
           # run the workflow on the pull request's branch instead
           git push

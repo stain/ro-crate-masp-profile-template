@@ -2,21 +2,23 @@
 
 Usage, from the repository root:
 
-  python scripts/profile_tool.py generate           # Profile Crate, SHACL and terms page of docs/dev/
+  python scripts/profile_tool.py generate           # Profile Crate and SHACL of docs/dev/, and the terms crate
   python scripts/profile_tool.py release <version>  # freeze docs/dev/ as docs/<version>/
   python scripts/profile_tool.py check              # the release checks, run in CI
   python scripts/profile_tool.py validate           # examples must pass, fixtures must fail
 
 The profile's IRI base and token are read from extra.profile in mkdocs.yml.
 The development version lives in docs/dev/ with IRI <base>dev; each release is
-a frozen copy in docs/<version>/ with IRI <base><version>; terms are in
-docs/terms/ro-crate-metadata.json with IRIs <base>terms#<Name>, the same for
-every version.
+a frozen copy in docs/<version>/ with IRI <base><version>; terms are in the
+table of docs/terms/index.md with IRIs <base>terms#<Name>, the same for every
+version, and docs/terms/ro-crate-metadata.json (the terms crate) is generated
+from it.
 
 In each version folder, the sources are index.md (the specification, with the
 profile's metadata in its front matter) and entities/*.md (one kind of entity each, with
 a properties table); profile/ro-crate-metadata.json (the Profile Crate with
-its MASP rules) and profile/shacl/ are generated from them. See DEVELOPMENT.md.
+its MASP rules, the term set and the terms the rules use) and profile/shacl/
+are generated from them. See DEVELOPMENT.md.
 """
 import datetime
 import filecmp
@@ -117,11 +119,13 @@ def front_matter(path):
 
 # --- entities: Markdown to MASP rules -------------------------------------------
 
-def load_context(folder):
-    """Prefixes and term IRIs from entities/context.yaml; anything else is schema.org."""
+def load_context(folder, base):
+    """Prefixes and term IRIs from entities/context.yaml, then the profile's own terms;
+    anything else is schema.org."""
     path = folder / "entities" / "context.yaml"
     data = yaml_load(path.read_text(encoding="utf-8")) if path.exists() else {}
-    return (data or {}).get("prefixes") or {}, (data or {}).get("terms") or {}
+    terms = {**own_terms(base), **((data or {}).get("terms") or {})}
+    return (data or {}).get("prefixes") or {}, terms
 
 
 def resolve(term, prefixes, terms):
@@ -239,9 +243,9 @@ def parse_value(text, entity, entities, prefixes, terms, profile_iri):
     return ranges, values
 
 
-def masp_rules(folder, profile_iri):
+def masp_rules(folder, base, profile_iri):
     """The MASP rule entities generated from folder/entities/*.md."""
-    prefixes, terms = load_context(folder)
+    prefixes, terms = load_context(folder, base)
     entities = {p.name: parse_entity(p) for p in sorted((folder / "entities").glob("*.md"))}
     rules = []
     for entity in entities.values():
@@ -321,7 +325,16 @@ def profile_crate(folder, version, base, token):
     authors = [a if isinstance(a, dict) else {"name": a} for a in as_list(info.get("authors"))]
     author_ids = [a.get("id") or f"#author-{n}" for n, a in enumerate(authors, 1)]
     shacl = f"shacl/{token}/{version}/"
-    rules = masp_rules(folder, iri)
+    rules = masp_rules(folder, base, iri)
+    # the profile's own terms that the rules use, described as in the terms crate (DefinedTerm only:
+    # MASP would read an rdfs:Class or rdf:Property as a rule)
+    own = terms_in(terms_crate(base)["@graph"], base) if TERMS_PAGE.exists() else {}
+    used = sorted({i for i in re.findall(r'"(' + re.escape(base + "terms#") + r'[^"]+)"', json.dumps(rules))})
+    for i in used:
+        if i not in own:
+            raise EntityError(f"{folder.name}/entities: {i} is not on the terms page")
+    used_terms = [{**{k: v for k, v in own[i].items() if not k.startswith("skos:") or k == "skos:historyNote"},
+                   "@type": "DefinedTerm"} for i in used]
     root = {
         "@id": iri, "@type": ["Dataset", "Profile"],
         "name": info["name"], "description": info["description"], "version": version,
@@ -330,7 +343,8 @@ def profile_crate(folder, version, base, token):
         "isProfileOf": {"@id": RO_CRATE}, "conformsTo": {"@id": MASP},
         "hasPart": [{"@id": shacl}],
         "hasResource": [{"@id": f"#has{r}"} for r in
-                        ("Specification", "Guidance", "SpecializedSchema", "Validation", "ConformanceIndicators")],
+                        ("Specification", "Guidance", "SpecializedSchema", "Validation", "Vocabulary",
+                         "ConformanceIndicators")],
     }
     if authors:
         root["author"] = [{"@id": i} for i in author_ids]
@@ -357,6 +371,13 @@ def profile_crate(folder, version, base, token):
          "hasRole": {"@id": PROF_ROLE + "schema"}, "hasPart": [{"@id": r["@id"]} for r in rules]},
         {"@id": "#hasValidation", "@type": "ResourceDescriptor", "name": "SHACL shapes",
          "hasRole": {"@id": PROF_ROLE + "validation"}, "hasArtifact": {"@id": shacl}},
+        {"@id": "#hasVocabulary", "@type": "ResourceDescriptor", "name": "The profile's own terms",
+         "hasRole": {"@id": PROF_ROLE + "vocabulary"}, "hasArtifact": {"@id": base + "terms"}},
+        {"@id": base + "terms", "@type": "DefinedTermSet", "name": term_set_name(),
+         "description": "The terms this profile defines, the same in every version. The terms its rules "
+                        "use are described here; all of them are on the terms page.",
+         "url": base + "terms/", "hasDefinedTerm": [{"@id": t["@id"]} for t in used_terms]},
+        *used_terms,
         {"@id": "#hasConformanceIndicators", "@type": "ResourceDescriptor",
          "hasRole": {"@id": "https://w3id.org/ro/conformance-indicators"}, "hasArtifact": {"@id": "#indicators"}},
         {"@id": "#indicators", "@type": "ItemList", "name": "Supported conformsTo identifiers",
@@ -365,7 +386,9 @@ def profile_crate(folder, version, base, token):
     ]
     context = [RO_CRATE + "/context", {
         "@vocab": SCHEMA, "sh": "http://www.w3.org/ns/shacl#", "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
-        "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", "prov": "http://www.w3.org/ns/prov#"}]
+        "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#", "prov": "http://www.w3.org/ns/prov#",
+        "owl": "http://www.w3.org/2002/07/owl#", "dct": "http://purl.org/dc/terms/",
+        "skos": "http://www.w3.org/2004/02/skos/core#"}]
     return {"@context": context, "@graph": entities}
 
 
@@ -386,68 +409,157 @@ def generate_version(folder, version, base, token):
     generate_shacl(crate, folder / "profile" / "shacl", token, version)
 
 
-# --- terms page -------------------------------------------------------------------
+# --- terms: Markdown table to the terms crate ---------------------------------------
 
-def render_terms_page(base):
-    entities = graph(TERMS_CRATE)
-    terms = terms_in(entities, base)
-    term_set = next((e for e in entities if e.get("@id") == base + "terms"), {})
-    lines = [
-        "---",
-        "signposting:",
-        "  - {rel: describedby, href: ro-crate-metadata.json, type: application/ld+json, profile: 'https://w3id.org/ro/crate'}",
-        f"  - {{rel: cite-as, href: '{base}terms'}}",
-        "---",
-        "",
-        "<!-- Generated by scripts/profile_tool.py generate from ro-crate-metadata.json: do not edit -->",
-        "",
-        f"# {term_set.get('name', 'Terms')}",
-        "",
-    ]
-    if term_set.get("description"):
-        lines += [term_set["description"], ""]
-    lines += [f"Each term's IRI is `{base}terms#<Name>`, the same in every version of the profile. "
-              "The terms are also available as an [RO-Crate](ro-crate-metadata.json).", ""]
-    if not terms:
-        lines += ["No terms are defined yet.", ""]
-    groups = [("Classes", "rdfs:Class"), ("Properties", "rdf:Property"), ("Other terms", None)]
-    done = set()
-    for title, rdf_type in groups:
-        members = [t for t in terms.values() if t["@id"] not in done
-                   and (rdf_type is None or rdf_type in as_list(t.get("@type")))]
-        if not members:
+TERM_COLUMNS = ["term", "kind", "description", "mappings", "status"]
+TERM_KINDS = {"class": "rdfs:Class", "property": "rdf:Property", "value": None}
+MATCHES = {"exact": "skos:exactMatch", "close": "skos:closeMatch", "broad": "skos:broadMatch",
+           "narrow": "skos:narrowMatch", "related": "skos:relatedMatch"}
+TERM_PREFIXES = {"schema": SCHEMA, "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+                 "rdfs": "http://www.w3.org/2000/01/rdf-schema#", "owl": "http://www.w3.org/2002/07/owl#",
+                 "skos": "http://www.w3.org/2004/02/skos/core#", "dct": "http://purl.org/dc/terms/",
+                 "prov": "http://www.w3.org/ns/prov#"}
+TERM_NAME = r"[A-Za-z_][\w.-]*"
+
+
+def parse_terms_page(path):
+    """(front matter, name, description, rows) of the terms page; rows are dicts of TERM_COLUMNS."""
+    meta, body = front_matter(path)
+    # commented-out tables, such as the template's example, are not terms
+    body = re.sub(r"<!--.*?-->", "", "\n".join(body), flags=re.S).splitlines()
+    starts = [n for n, line in enumerate(body) if line.startswith("# ")]
+    if not starts:
+        raise EntityError(f"{path.name}: needs a '# <name>' heading")
+    name, paragraph = body[starts[0]][2:].strip(), []
+    for line in body[starts[0] + 1:]:
+        if line.startswith("#") or line.startswith("|"):
+            break
+        if line.strip():
+            paragraph.append(line.strip())
+        elif paragraph:
+            break
+    rows, header = [], None
+    for line in body + [""]:
+        if not line.startswith("|"):
+            header = None
             continue
-        lines += [f"## {title}", ""]
-        for t in sorted(members, key=lambda t: t["@id"].split("#", 1)[1].lower()):
-            done.add(t["@id"])
-            name = t["@id"].split("#", 1)[1]
-            lines += [f'<a id="{name}"></a>', "", f"### {name}", "", f"IRI: `{t['@id']}`", ""]
-            if t.get("description"):
-                lines += [t["description"], ""]
-            if t.get("owl:deprecated") is True:
-                lines += ['!!! warning "Deprecated"', ""]
-                note = t.get("skos:historyNote")
-                replaced = [ref(r) for r in as_list(t.get("dct:isReplacedBy"))]
-                text = " ".join(x for x in [
-                    note,
-                    ("Use " + ", ".join(f"[{r.split('#', 1)[-1]}](#{r.split('#', 1)[-1]})"
-                                        if r.startswith(base + "terms#") else f"<{r}>"
-                                        for r in replaced) + " instead.") if replaced else None,
-                ] if x)
-                lines += [f"    {text or 'This term should no longer be used.'}", ""]
-    return "\n".join(lines).rstrip() + "\n"
+        row = cells(line)
+        if header is None:
+            header = [c.lower() for c in row]
+            continue
+        if header[:len(TERM_COLUMNS)] != TERM_COLUMNS or all(re.fullmatch(r":?-+:?", c) for c in row):
+            continue
+        rows.append(dict(zip(TERM_COLUMNS, row + [""] * (len(TERM_COLUMNS) - len(row)))))
+    return meta, name, " ".join(paragraph), rows
+
+
+def term_iri(text, prefixes, own):
+    """The IRI of a term in the Mappings or Status column: a term of this set, prefix:name or <IRI>."""
+    text = re.sub(r"^\[([^\]]*)\]\([^)]*\)$", r"\1", text.strip())  # [LabNote](#LabNote)
+    text = plain(text).strip("<>")
+    if text in own:
+        return own[text]
+    if re.match(r"^https?://", text):
+        return text
+    prefix, _, local = text.partition(":")
+    if local and prefix in prefixes:
+        return prefixes[prefix] + local
+    raise EntityError(f"{text!r} is not a term on this page, prefix:name with a known prefix, or <https://...>")
+
+
+def terms_crate(base):
+    """The terms crate, docs/terms/ro-crate-metadata.json, from the terms page."""
+    meta, name, description, rows = parse_terms_page(TERMS_PAGE)
+    set_iri = base + "terms"
+    prefixes = {**TERM_PREFIXES, **(meta.get("prefixes") or {})}
+    if not meta.get("license"):
+        raise EntityError("docs/terms/index.md: front matter license is missing")
+    license_ = meta["license"] if isinstance(meta["license"], dict) else {"id": meta["license"]}
+    own = {}
+    for row in rows:
+        code = plain(row["term"])
+        if not re.fullmatch(TERM_NAME, code):
+            raise EntityError(f"docs/terms/index.md: {code!r} is not a term name such as LabNote or hasNote")
+        if code in own:
+            raise EntityError(f"docs/terms/index.md: {code} is listed twice")
+        own[code] = f"{set_iri}#{code}"
+    terms = []
+    for row in rows:
+        code = plain(row["term"])
+        where = f"docs/terms/index.md: {code}"
+        kind = plain(row["kind"]).lower()
+        if kind not in TERM_KINDS:
+            raise EntityError(f"{where}: kind {kind!r} is not class, property or value")
+        if not row["description"]:
+            raise EntityError(f"{where}: needs a description")
+        term = {"@id": own[code], "@type": ["DefinedTerm"] + ([TERM_KINDS[kind]] if TERM_KINDS[kind] else []),
+                "name": code, "termCode": code, "description": row["description"],
+                "inDefinedTermSet": {"@id": set_iri}}
+        try:
+            for part in [p for p in re.split(r"\s*(?:;|<br\s*/?>)\s*", row["mappings"]) if p.strip()]:
+                match = re.fullmatch(r"(\w+):\s+(.+)", part.strip())
+                if not match or match.group(1).lower() not in MATCHES:
+                    raise EntityError(f"mapping {part!r} is not like 'close: schema:Article' "
+                                     "(exact, close, broad, narrow or related)")
+                targets = [{"@id": term_iri(t, prefixes, own)} for t in re.split(r"\s*,\s*", match.group(2))]
+                key = MATCHES[match.group(1).lower()]
+                term[key] = as_list(term.get(key)) + targets
+            status = plain(row["status"])
+            if status:
+                match = re.fullmatch(r"deprecated(?:\s+in\s+([^\s,]+))?(?:,?\s+replaced\s+by\s+(.+))?", status,
+                                     re.I)
+                if not match:
+                    raise EntityError(f"status {status!r} is not empty or like "
+                                     "'deprecated in 0.2, replaced by LabNote'")
+                if not any(match.groups()):
+                    raise EntityError("a deprecated term needs the version it was deprecated in "
+                                     "or the term that replaces it")
+                term["owl:deprecated"] = True
+                if match.group(2):
+                    term["dct:isReplacedBy"] = {"@id": term_iri(re.search(r"replaced\s+by\s+(.+)", row["status"],
+                                                                         re.I).group(1), prefixes, own)}
+                if match.group(1):
+                    term["skos:historyNote"] = f"Deprecated in {match.group(1)}."
+        except EntityError as e:
+            raise EntityError(f"{where}: {e}") from None
+        terms.append({k: v[0] if isinstance(v, list) and len(v) == 1 and k.startswith("skos:") else v
+                      for k, v in term.items()})
+    root = {"@id": set_iri, "@type": ["Dataset", "DefinedTermSet"], "name": name,
+            "description": description or "TODO: a paragraph after the terms page's heading",
+            "datePublished": str(meta.get("date") or "TODO: set date in the front matter"),
+            "license": {"@id": license_["id"]},
+            "hasDefinedTerm": [{"@id": t["@id"]} for t in terms]}
+    context = [RO_CRATE + "/context", {k: TERM_PREFIXES[k] for k in ("rdf", "rdfs", "owl", "dct", "skos")}]
+    return {"@context": context, "@graph": [
+        {"@id": "ro-crate-metadata.json", "@type": "CreativeWork",
+         "conformsTo": {"@id": RO_CRATE}, "about": {"@id": set_iri}},
+        root,
+        {"@id": license_["id"], "@type": "CreativeWork", "name": license_.get("name") or license_["id"]},
+        *terms,
+    ]}
+
+
+def term_set_name():
+    return parse_terms_page(TERMS_PAGE)[1] if TERMS_PAGE.exists() else "Terms"
+
+
+def own_terms(base):
+    """Names of the profile's own terms and their IRIs, for the entity pages."""
+    if not TERMS_PAGE.exists():
+        return {}
+    return {plain(row["term"]): f"{base}terms#{plain(row['term'])}" for row in parse_terms_page(TERMS_PAGE)[3]}
 
 
 # --- generate and release -----------------------------------------------------------
 
 def regenerate(base, token):
-    """Write docs/dev/profile/ and the terms page from their sources."""
+    """Write docs/dev/profile/ and the terms crate from their sources."""
     try:
+        if TERMS_PAGE.exists():
+            TERMS_CRATE.write_text(dump(terms_crate(base)), encoding="utf-8")
         generate_version(DEV, "dev", base, token)
     except EntityError as e:
         sys.exit(f"error: {e}")
-    if TERMS_CRATE.exists():
-        TERMS_PAGE.write_text(render_terms_page(base), encoding="utf-8")
 
 
 def cmd_generate():
@@ -455,7 +567,7 @@ def cmd_generate():
     regenerate(base, token)
     for w in warnings:
         print(f"warning: {w}")
-    print("Generated docs/dev/profile/ (Profile Crate and SHACL) and docs/terms/index.md")
+    print("Generated docs/dev/profile/ (Profile Crate and SHACL) and docs/terms/ro-crate-metadata.json")
 
 
 def cmd_release(version):
@@ -467,7 +579,7 @@ def cmd_release(version):
         sys.exit(f"docs/{version}/ already exists: a released version is never changed")
     if not DEV.is_dir():
         sys.exit("docs/dev/ does not exist")
-    # the committed development files and terms page must be current too, as check requires
+    # the committed development files and terms crate must be current too, as check requires
     regenerate(base, token)
     today = datetime.date.today().isoformat()
     # the Profile Crate and SHACL are generated again for the new version
@@ -502,7 +614,7 @@ def cmd_release(version):
         encoding="utf-8")
 
     print(f"""Froze docs/dev/ as docs/{version}/ (IRI {base}{version}), listed it in docs/index.md
-and regenerated docs/dev/profile/ and the terms page.
+and regenerated docs/dev/profile/ and the terms crate.
 Next:
   1. Review the diff, run the checks (DEVELOPMENT.md), and commit.
   2. git tag -a {version} -m "Version {version}" && git push origin main {version}
@@ -512,10 +624,16 @@ Next:
 # --- checks -------------------------------------------------------------------------
 
 def check_generated(base, token):
-    """docs/dev/profile/ and the terms page must be what generate writes."""
-    if TERMS_CRATE.exists() and (not TERMS_PAGE.exists()
-                                 or TERMS_PAGE.read_text(encoding="utf-8") != render_terms_page(base)):
-        errors.append("docs/terms/index.md is out of date: run python scripts/profile_tool.py generate")
+    """docs/dev/profile/ and the terms crate must be what generate writes."""
+    if TERMS_PAGE.exists():
+        try:
+            if (not TERMS_CRATE.exists()
+                    or TERMS_CRATE.read_text(encoding="utf-8") != dump(terms_crate(base))):
+                errors.append("docs/terms/ro-crate-metadata.json is out of date with docs/terms/index.md: "
+                              "run python scripts/profile_tool.py generate")
+        except EntityError as e:
+            errors.append(str(e))
+            return
     if not (DEV / "entities").is_dir():
         return
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
@@ -534,7 +652,7 @@ def check_generated(base, token):
                 walk(sub, f"{prefix}{name}/")
         walk(filecmp.dircmp(copy / "profile", DEV / "profile"))
         if stale:
-            errors.append("docs/dev/profile/ is out of date with docs/dev/index.md and entities/: "
+            errors.append("docs/dev/profile/ is out of date with docs/dev/index.md, entities/ and the terms: "
                           f"run python scripts/profile_tool.py generate ({', '.join(stale[:3])})")
 
 
@@ -584,12 +702,12 @@ def check_terms_history(base, current):
 
 
 def check_terms(base):
-    if not TERMS_CRATE.exists():
+    if not TERMS_PAGE.exists():
         return
-    current = terms_in(graph(TERMS_CRATE), base)
-    for iri, t in current.items():
-        if t.get("owl:deprecated") is True and not (t.get("dct:isReplacedBy") or t.get("skos:historyNote")):
-            errors.append(f"deprecated term {iri} needs dct:isReplacedBy or skos:historyNote")
+    try:
+        current = terms_in(terms_crate(base)["@graph"], base)
+    except EntityError:
+        return  # reported by check_generated
     check_terms_history(base, current)
     used = re.compile(re.escape(base + "terms#") + r"[A-Za-z_][\w.-]*")
     for crate in DOCS.rglob("ro-crate-metadata.json"):
@@ -597,7 +715,7 @@ def check_terms(base):
             continue
         for iri in sorted(set(used.findall(crate.read_text(encoding="utf-8")))):
             if iri not in current:
-                errors.append(f"{crate.relative_to(ROOT)} uses {iri}, which is not in the terms crate")
+                errors.append(f"{crate.relative_to(ROOT)} uses {iri}, which is not on the terms page, docs/terms/index.md")
 
 
 def cmd_check():

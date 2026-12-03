@@ -44,7 +44,7 @@ short list of questions, before writing anything:
 - Anything not in schema.org goes into `docs/dev/entities/context.yaml`
   with its full IRI, which you have checked.
 - If no existing term fits, say so and propose a term of the profile's own
-  (in `docs/terms/`, see "Versions, terms and identifiers" in
+  (a row in the table of `docs/terms/index.md`, see "Adding a term" in
   `DEVELOPMENT.md`); ask before adding it.
 
 ## Write

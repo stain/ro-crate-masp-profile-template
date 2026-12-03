@@ -8,10 +8,10 @@ Usage, from the repository root:
       [--author ...] [--license Apache-2.0] [--base https://w3id.org/<profile>/] [--token note-taking]
 
 It fills in the template's placeholders (mkdocs.yml, the landing page, the
-specification's front matter, the terms crate, the hello world example and
+specification's front matter, the terms page, the hello world example and
 fixture, the rules page heading, the w3id files), writes the profile's README
 and LICENSE, deletes template-dev/, and regenerates the Profile Crate, SHACL
-and terms page. Without --base, the base is the repository's GitHub Pages URL,
+and terms crate. Without --base, the base is the repository's GitHub Pages URL,
 https://<owner>.github.io/<repository>/, taken from the git remote; without
 --token, the repository's name. The same runs from the "Set up profile"
 workflow in GitHub Actions. See DEVELOPMENT.md, "Starting a new profile".
@@ -153,12 +153,12 @@ def main():
          ("# TODO: profile name", f"# {args.name}"),
          ("TODO: one paragraph on what this RO-Crate profile is for.", args.description))
 
-    # the terms crate
-    edit("docs/terms/ro-crate-metadata.json",
-         ('"name": "TODO: profile name terms"', f'"name": {json.dumps(args.name + " terms")}'),
-         ("Terms defined by the TODO profile.", json.dumps(f"Terms defined by {args.name}.")[1:-1]),
-         ("http://spdx.org/licenses/Apache-2.0", license_iri),
-         ('"name": "Apache License 2.0"', f'"name": {json.dumps(license_name)}'))
+    # the terms page, from which generate writes the terms crate
+    edit("docs/terms/index.md",
+         (r"^# TODO: profile name terms$", f"# {args.name} terms"),
+         (r"^Terms defined by the TODO profile\.", f"Terms defined by {args.name}."),
+         (r"^license: .*$", f"license: {{id: {yaml_str(license_iri)}, name: {yaml_str(license_name)}}}"),
+         regex=True)
 
     # the example and the fixture name the profile
     for crate in ["docs/dev/examples/hello-world/ro-crate-metadata.json",

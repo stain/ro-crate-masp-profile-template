@@ -9,7 +9,8 @@ follow it, who makes them and who uses them.
 - Development version: [`docs/dev/`](docs/dev/index.md), with its entity pages in
   [`docs/dev/entities/`](docs/dev/entities/) and the generated
   [Profile Crate](docs/dev/profile/ro-crate-metadata.json)
-- Terms: [`docs/terms/`](docs/terms/ro-crate-metadata.json)
+- Terms: [`docs/terms/`](docs/terms/index.md), with the generated
+  [terms crate](docs/terms/ro-crate-metadata.json)
 - Authors: TODO: names and ORCIDs
 
 ## Using the profile

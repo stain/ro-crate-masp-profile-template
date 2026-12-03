@@ -6,7 +6,10 @@
       "sh": "http://www.w3.org/ns/shacl#",
       "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
       "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
-      "prov": "http://www.w3.org/ns/prov#"
+      "prov": "http://www.w3.org/ns/prov#",
+      "owl": "http://www.w3.org/2002/07/owl#",
+      "dct": "http://purl.org/dc/terms/",
+      "skos": "http://www.w3.org/2004/02/skos/core#"
     }
   ],
   "@graph": [
@@ -56,6 +59,9 @@
         },
         {
           "@id": "#hasValidation"
+        },
+        {
+          "@id": "#hasVocabulary"
         },
         {
           "@id": "#hasConformanceIndicators"
@@ -184,6 +190,25 @@
       "hasArtifact": {
         "@id": "shacl/TODO-profile/dev/"
       }
+    },
+    {
+      "@id": "#hasVocabulary",
+      "@type": "ResourceDescriptor",
+      "name": "The profile's own terms",
+      "hasRole": {
+        "@id": "http://www.w3.org/ns/dx/prof/role/vocabulary"
+      },
+      "hasArtifact": {
+        "@id": "https://example.org/TODO-profile/terms"
+      }
+    },
+    {
+      "@id": "https://example.org/TODO-profile/terms",
+      "@type": "DefinedTermSet",
+      "name": "TODO: profile name terms",
+      "description": "The terms this profile defines, the same in every version. The terms its rules use are described here; all of them are on the terms page.",
+      "url": "https://example.org/TODO-profile/terms/",
+      "hasDefinedTerm": []
     },
     {
       "@id": "#hasConformanceIndicators",

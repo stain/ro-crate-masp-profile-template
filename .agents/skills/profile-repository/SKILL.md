@@ -22,8 +22,8 @@ Edit only the sources; regenerate the rest with
 |---|---|
 | `docs/dev/index.md`: the specification; its front matter holds the profile's name, description, licence, authors and date | `docs/dev/profile/ro-crate-metadata.json`: the Profile Crate with the MASP rules |
 | `docs/dev/entities/*.md`: one page per kind of entity | `docs/dev/profile/shacl/<token>/dev/`: SHACL for rocrate-validator |
-| `docs/dev/entities/context.yaml`: IRIs of non-schema.org terms | `docs/terms/index.md`: the terms page |
-| `docs/terms/ro-crate-metadata.json`: the profile's own terms | the site, rules pages and previews (built in CI) |
+| `docs/dev/entities/context.yaml`: IRIs of non-schema.org terms | `docs/terms/ro-crate-metadata.json`: the terms crate |
+| `docs/terms/index.md`: the profile's own terms, a table | the site, rules pages and previews (built in CI) |
 | `docs/dev/examples/<name>/`: valid example crates | |
 | `tests/fixtures/<name>/`: invalid crates, each breaking one requirement | |
 
@@ -123,10 +123,17 @@ the class rule, `rangeIncludes` the Value, `sh:minCount` for MUST and
 - **Change the profile's name, description, authors or licence**: the front
   matter of `docs/dev/index.md`.
 - **A term of the profile's own** (when no existing term fits, after asking):
-  a `DefinedTerm` in `docs/terms/ro-crate-metadata.json` with IRI
-  `<base>terms#<Name>`; never remove or redefine a released term, deprecate it
-  (`owl:deprecated`, `dct:isReplacedBy`, `skos:historyNote`). Map it in
-  `context.yaml` to use it on entity pages.
+  a row `| Term | Kind | Description | Mappings | Status |` in a table of
+  `docs/terms/index.md`, such as
+  `` | `LabNote` | class | A note taken in the lab. | close: schema:Article | | ``.
+  Kind is `class`, `property` or `value`; Mappings are `exact:`, `close:`,
+  `broad:`, `narrow:` or `related:` with `prefix:name` or `<IRI>` terms
+  (several separated by `;`), which become SKOS mappings; Status is empty or
+  `deprecated in <version>, replaced by <Term>`. Its IRI is
+  `<base>terms#<Term>`. Entity pages use it by name, with no `context.yaml`
+  entry; the Profile Crate then describes it (`DefinedTerm`, in the
+  `DefinedTermSet` `<base>terms`). Crates using it must map it in their
+  `@context`. Never remove or redefine a released term: deprecate it.
 - **The site menu** builds itself from `docs/.nav.yml` and
   `docs/dev/.nav.yml` (released versions appear by pattern), and shows the
   specification's outline, including each entity. Do not add pages to

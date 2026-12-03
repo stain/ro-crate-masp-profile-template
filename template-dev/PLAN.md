@@ -224,8 +224,9 @@ Plan:
   `["DefinedTerm", "rdf:Property"]`, and SKOS mappings to other vocabularies
   (`skos:broadMatch`, `skos:closeMatch`, `skos:relatedMatch`). Consider making it a
   MASP schema crate, so editors can offer the terms.
-- **The terms page**, `docs/terms/index.md`, generated from the terms crate or
-  checked against it in CI, one heading per term.
+- **The terms page**, `docs/terms/index.md`, is the source: a fixed table,
+  Term | Kind | Description | Mappings | Status, from which the terms crate
+  is generated (see Decisions, 2026-12-03).
 - **Versioned profiles reference the term set**, with a `ResourceDescriptor` of
   role `vocabulary`, and list the terms they use. A profile version records which
   terms it introduced.
@@ -592,7 +593,17 @@ the shapes.
      page, hash IRIs `<base>terms#Name`, deprecation with `owl:deprecated`,
      `dct:isReplacedBy` and `skos:historyNote`, and a check that released
      terms are never removed (2026-12-03).
+   - [x] Terms written as a table on the terms page, the terms crate
+     generated from it with SKOS mappings and deprecation; entity pages use
+     the terms by name; the Profile Crate describes the term set and the
+     terms its rules use (2026-12-03).
    - [ ] Rules accepting term values by IRI; check that every term used is defined.
+   - [ ] A JSON-LD context for crates that use the terms (they now have to
+     map each term in their own `@context`), and Turtle of the terms for the
+     w3id content negotiation.
+   - [ ] Warn when an entity page uses a name that is neither the profile's
+     own term nor mapped in `context.yaml` and falls back to schema.org (a
+     term deleted from the table silently becomes `schema:<Name>`).
 3. **Checks and CI**
    - [ ] `check_crates.py` and the validation steps; build script shared by CI and
      local use.
@@ -723,6 +734,28 @@ Record each decision here with its date and reason.
   test's hand-written page did. The files stay one per entity, as the source
   of the rules.
 
+- 2026-12-03: Terms are written by hand as rows of a table on the terms
+  page, `docs/terms/index.md` (Term | Kind | Description | Mappings |
+  Status; several tables allowed, such as classes and properties), and the
+  terms crate is generated from it, reversing "the terms crate is the
+  source" above: editing JSON-LD by hand was the hardest part, and one file
+  per term was too heavy. The heading and first paragraph are the term
+  set's name and description, as on entity pages; Mappings
+  (`close: schema:Article; broad: prov:Entity`) become `skos:*Match`, which
+  covers simple mappings until SSSOM is needed; Status
+  (`deprecated in 0.2, replaced by LabNote`) becomes `owl:deprecated`,
+  `dct:isReplacedBy` and `skos:historyNote`. An mkdocs hook,
+  `hooks/terms.py`, gives each row the anchor its hash IRI ends in. Entity
+  pages use the terms by name. Every Profile Crate describes the
+  `DefinedTermSet` (a `vocabulary` `ResourceDescriptor`) and copies the
+  terms its rules use, typed `DefinedTerm` only, since MASP would read an
+  `rdfs:Class` or `rdf:Property` as a rule. The development version follows
+  the terms as they change; a release keeps the definitions it was made
+  with. Tested in a scratch copy with two classes, a property, a mapping
+  and a deprecated term: an example using them passes both validators, a
+  fixture breaking a rule on the new class fails both, and a release
+  followed by removing a term fails the check.
+
 ## First Copilot test (2026-12-03)
 
 A copy of the template, `stain/ro-crate-test`, with the Jumpstart prompt
@@ -808,8 +841,7 @@ the Agents tab's prompt box) are the recommended start.
   existing profiles from the template) or a GitHub template repository plus a
   setup script.
 - Commit generated spreadsheets, or build them only (SHACL: committed).
-- Slash or hash term IRIs; terms page generated from the terms crate or written
-  by hand and checked.
+- Slash or hash term IRIs (decided: hash).
 - How to keep the vendored `masp_to_shacl.py` in step with ro-crate-skills.
 - Whether to keep `mkdocs build --strict` (added in the template; Five Safes
   builds without it).
