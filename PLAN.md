@@ -51,6 +51,8 @@ read it, and do not commit it here. The paths in
 **Next steps, in order.**
 
 1. Ask the user the [open questions](#open-questions) that phase 1 needs:
+   whether to start from Eli's template, Markdown shapes or MASP as the source
+   (see [Eli's template and a Markdown-first approach](#elis-template-and-a-markdown-first-approach)),
    repository name and home, copier or GitHub template, committing generated
    files, slash or hash term IRIs.
 2. Ask whether `.github/workflows/pages.yml`, `overrides/main.html` and
@@ -105,10 +107,11 @@ crate with a generated SHACL folder:
 8. [Modules](#modules)
 9. [Build, checks and publishing](#build-checks-and-publishing)
 10. [Lessons from the Five Safes and ARP work](#lessons-from-the-five-safes-and-arp-work)
-11. [Phases](#phases)
-12. [Decisions](#decisions)
-13. [Open questions](#open-questions)
-14. [Where to copy from](#where-to-copy-from)
+11. [Eli's template and a Markdown-first approach](#elis-template-and-a-markdown-first-approach)
+12. [Phases](#phases)
+13. [Decisions](#decisions)
+14. [Open questions](#open-questions)
+15. [Where to copy from](#where-to-copy-from)
 
 ## What the template provides
 
@@ -397,6 +400,176 @@ Carry these into the template's documentation and checks:
 - Check external facts before writing them: DOIs, versions, licences, schema
   `$id`s. The ARP work verified each with `curl` or the publisher's API.
 
+## Eli's template and a Markdown-first approach
+
+Proposed on 2026-12-03, not decided. It would change the decision that the
+MASP rules are the source (see [Decisions](#decisions)).
+
+### Eli Chadwick's template
+
+[eScienceLab/ro-crate-profile-template](https://github.com/eScienceLab/ro-crate-profile-template)
+is a working template, where this repository is so far a plan:
+
+- `0.1/profile.md`: a specification skeleton with guidance for authors
+  (overview, inheritance, diagram, example, full specification, and a
+  requirements table per class with MUST/SHOULD per property), published with
+  Jekyll on GitHub Pages.
+- `scripts/make_profile_crate.py`: builds the Profile Crate with
+  [rocratepcc](https://pypi.org/project/rocratepcc/) 0.3.1 from metadata set
+  as Python variables; `make_example.py` builds an example crate with
+  ro-crate-py. Both run rocrate-validator (REQUIRED level) and `rochtml`.
+- `0.1/context.json`: the profile's terms; each becomes a `DefinedTerm` in the
+  Profile Crate.
+- Versions as frozen folders (`0.1/`, copied for the next version).
+- Apache-2.0, with Profile Crates and examples CC0. Its text cannot be copied
+  into this CC0 template without the authors' agreement.
+
+What it lacks compared with this plan: machine-checkable rules (the
+requirements table is prose), CI validation, invalid fixtures, version-less
+terms (its `context.json` sits in the version folder, the Five Safes
+`1.0-DRAFT#Term` problem), external vocabularies, Signposting, modules,
+releases with w3id and DOI.
+
+Problems seen in its current state (read, not run):
+
+- Three different profile IRIs: the Profile Crate's root is
+  `https://example.org/my-profile/0.1`, the example's `conformsTo` is
+  `https://esciencelab.org.uk/ro-crate-profile-template/0.1/profile`, and
+  `profile.md` gives the permalink `.../0.1/profile.html`.
+- The Markdown specification is referenced with a GitHub `tree/` URL; a file
+  needs `blob/`.
+- rocratepcc puts the `DefinedTerm`s of used types in the root's `hasPart`.
+- The script rewrites the 1.2 context to 1.3 to work around rocratepcc
+  ([issue #4](https://github.com/nfdi4plants/ROCratePCC/issues/4)).
+- Validation is not in CI, and placeholder funders are in the published crate.
+
+**rocratepcc** builds only the Profile Crate's packaging: root
+`["Dataset", "Profile"]`, authors, licence, keywords, `ResourceDescriptor`s
+(specification, example, guidance, constraint, `isProfileOf`) and `UsedType`s
+(`DefinedTerm` with IRI, name, `termCode`). It has no class or property rules,
+cardinalities or value lists, does not read Markdown, and makes no SHACL. It
+can keep doing the packaging; the rules have to come from elsewhere.
+
+### Shapes as Markdown files
+
+Instead of editing MASP JSON-LD, authors write one Markdown file per shape,
+`shapes/<Name>.md`, which is both the page readers see and the source the
+rules are generated from:
+
+- **YAML front matter**: `shape` (the shape IRI), `class` (the term),
+  `specializes`, `types` (the `@type` values an entity carries), `label`,
+  `crate.min`/`crate.max` (instances in the crate), `since`, and `prefixes`
+  only this shape needs.
+- **The first paragraph** after the `# <Name>` heading is the class
+  description; further prose is guidance for the page only.
+- **A `## Properties` table**, one row per property, with columns close to
+  [DCTAP](https://github.com/dcmi/dctap): Property, Level (MUST, SHOULD, MAY),
+  Repeatable, Node, Datatype, Shape (a link to another shape file),
+  Constraint (a value, a `/regex/`, or a link to a value list), Note (a short
+  description).
+- **`### <property>` sections** for longer guidance on one property, page only.
+- **`## Example`** JSON code blocks.
+
+The two lengths of text work like docstrings: the first paragraph and the Note
+cells are short and go into MASP (and so into editor forms, rules pages and
+SHACL); everything else stays on the page.
+
+A parser (`scripts/md_to_masp.py`) reads `shapes/*.md` and generates:
+
+| Generated | From |
+|---|---|
+| DCTAP CSV, published in the Profile Crate (PROF role `constraints`) | the tables and front matter |
+| MASP class rules: `name`, `description`, `prov:specializationOf`, `sh:minCount`/`sh:maxCount`, `skos:example` | front matter, first paragraph, examples |
+| MASP property rules: `domainIncludes`, `rangeIncludes`, `sh:minCount`/`sh:maxCount`, regex `PropertyValue`, `ItemList`, `description` (prefixed with the Level when it is SHOULD or MAY) | table rows |
+| SHACL | the generated MASP, with `masp_to_shacl.py` |
+| `context.json` and the terms crate | term IRIs and the terms sections |
+
+MASP then stays the machine-actionable form for `masp-validate`, SHACL and
+editors, but is no longer edited by hand. rocratepcc, or a script of ours,
+writes the packaging; the parser adds the rules.
+
+What `generate-masp-docs` (masp-tools 0.1.0) renders for a class: heading,
+`description`, `skos:example` list, a sentence and table from the class's
+`sh:minCount`/`sh:maxCount`, and a table Property, Required (Yes/No),
+Description, Range, Value, with `@type` as a row for the specialisation. It
+does not show SHOULD versus MAY, property maximum counts or per-property
+guidance, so the shape pages show more than the generated rules pages. The
+generated pages remain useful for the "All properties" index and the value
+lists.
+
+Conventions the parser has to supply, because DCTAP has no field for them:
+
+- the subclass relation (`specializes`, from the front matter; DCTAP can only
+  require an `rdf:type`);
+- which entities a shape applies to: those typed with its `class`, as MASP
+  selects class rules by type only;
+- SHOULD versus MAY (DCTAP's `mandatory` is true or false), kept in the Level
+  column;
+- shape IRIs (`ex:ResearcherShape`), which `dctap` wants and which never
+  appear in crates.
+
+Further points:
+
+- **Prefixes**: shared ones (`schema`, `rdf`, `xsd`, the profile's own) in one
+  place, `shapes/prefixes.yaml` or the profile's `context.jsonld`; front
+  matter only adds a shape's own, and the parser fails on a conflicting
+  redefinition.
+- **Strict parsing**: an unknown Level, Repeatable value, prefix or shape link
+  fails the build. Links between shapes are ordinary Markdown links, which
+  markdownlint (MD051) and `mkdocs build --strict` check.
+- **Requirements in prose only** (conditional ones, file layout) stay in the
+  specification text with no count, as in MASP.
+- **Padded tables** read well but re-pad a whole table when a column grows:
+  ship a formatter (Prettier or mdformat with GFM tables) and check it in CI.
+- **Spreadsheet round trips** (`generate-masp-docs -x`) would no longer feed
+  back into the source.
+- **Site generator**: mkdocs passes front matter to templates as `page.meta`
+  (for the page header and Signposting); Jekyll does too. Includes differ
+  (Jekyll `{% include %}` from `_includes/`, mkdocs `pymdownx.snippets`); pick
+  one and have the parser resolve it the same way.
+
+Prototype (scratch, not committed): a DCTAP CSV for a `Researcher` shape
+(specialising `schema:Person`, requiring an `affiliation` to an
+`Organization`) read by `dctap` 0.4.5 without warnings, and a Markdown version
+whose tables a 40-line parser turns into the same TAP.
+
+### Mappings with SSSOM
+
+Mappings from the profile's terms to other vocabularies go in an
+[SSSOM](https://w3id.org/sssom/) file, `mappings/<profile>.sssom.tsv`, instead
+of SKOS triples written by hand. SSSOM records the predicate
+(`skos:exactMatch`, `skos:closeMatch`, `skos:broadMatch`, ...) and also the
+justification (`semapv:ManualMappingCuration`, ...), author, date and
+confidence. Required per mapping: `subject_id`, `predicate_id`, `object_id`,
+`mapping_justification`; per set: `mapping_set_id`. SSSOM only does mappings:
+it cannot carry cardinalities, ranges or value lists, so it does not replace
+the shapes.
+
+- Generated from it: `skos:*Match` on each `DefinedTerm` in the terms crate,
+  and a mappings table per term on the terms page.
+- In the Profile Crate: the TSV as a `File` (`text/tab-separated-values`,
+  `conformsTo` the pinned SSSOM version) in a `ResourceDescriptor` with role
+  `http://www.w3.org/ns/dx/prof/role/mapping`.
+- Checks: `sssom validate` (PyPI `sssom`, 0.4.23); every `subject_id` is a term
+  of the profile; every `object_id` exists in its vocabulary; `predicate_id`
+  is a SKOS mapping predicate (or `owl:equivalentClass`/`equivalentProperty`).
+- The SSSOM schema's latest GitHub release is v1.0.0 (August 2024), but its
+  site also has 1.1 and 1.2 documentation: check which is current before
+  pinning.
+- First content: the ARP profile's existing SKOS mappings, converted, with a
+  check that the generated triples equal the current ones.
+
+### Considered and not chosen
+
+- **LinkML**: one YAML schema for classes, slots, cardinalities, enums and
+  mappings, with SSSOM support and generators for SHACL, JSON Schema and docs
+  (`linkml` 1.12.1). It would replace Markdown as the source and sit beside
+  MASP rather than feed it.
+- **DCTAP CSV as the source**: one row per statement with the shape ID
+  repeated on every row; poor diffs and not readable as documentation. Kept as
+  a generated, published form.
+- **Extending rocratepcc**: it has no model for rules.
+
 ## Phases
 
 1. **Skeleton** (in this repository)
@@ -457,6 +630,13 @@ Record each decision here with its date and reason.
 
 ## Open questions
 
+- Start from Eli's template (fork or merge into it) or keep this repository,
+  taking ideas from it; agree one profile IRI convention with Eli either way.
+  The name `eScienceLab/ro-crate-profile-template` is taken by Eli's.
+- Markdown shape files as the source of the rules, generating MASP (see
+  [Eli's template and a Markdown-first approach](#elis-template-and-a-markdown-first-approach)),
+  instead of MASP edited by hand.
+- Mkdocs or Jekyll, if starting from Eli's template.
 - Name and home of this repository (GitHub organisation).
 - Template mechanics: [copier](https://copier.readthedocs.io/) (can update
   existing profiles from the template) or a GitHub template repository plus a
