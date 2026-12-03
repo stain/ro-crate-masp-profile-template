@@ -23,21 +23,92 @@ Work through the phases in order; each ends with something that builds and
 validates. Record decisions in the [Decisions](#decisions) section as they are
 made.
 
+## Handover: start here
+
+This repository was started on 2026-12-03 in a session working inside a
+checkout of Five Safes RO-Crate, and then moved out. The next session does not
+have that checkout or that conversation; everything needed is in this file and
+on GitHub.
+
+**Reference repository.** The work this template generalises is in
+<https://github.com/stain/Five-Safes-RO-Crate>, branch `1.0` (the ARP work is
+up to commit `995ff37`; the upstream `eScienceLab/Five-Safes-RO-Crate` does
+not have it yet). Clone it into a scratch folder outside this repository to
+read it, and do not commit it here. The paths in
+[Where to copy from](#where-to-copy-from) are relative to that checkout.
+
+**State.**
+
+- Local commits only: no remote yet, and the workflow has not run on GitHub.
+  The user will create the GitHub repository; then enable Pages with
+  *Settings → Pages → Source: GitHub Actions*.
+- Checked locally: markdownlint, `mkdocs build --strict`, and the workflow's
+  rules page, example copy and preview steps (with the ARP Profile Crate as a
+  stand-in). Until `docs/profile/ro-crate-metadata.json` exists, the rules
+  step only warns.
+- No profile, terms crate, examples or `scripts/check_crates.py` yet.
+
+**Next steps, in order.**
+
+1. Ask the user the [open questions](#open-questions) that phase 1 needs:
+   repository name and home, copier or GitHub template, committing generated
+   files, slash or hash term IRIs.
+2. Ask whether `.github/workflows/pages.yml`, `overrides/main.html` and
+   `mkdocs.yml`, which were copied from Five Safes (MIT there), stay CC0 here
+   or are marked MIT like the stylesheet. The user has so far said only the
+   scripts keep their licences and the stylesheet is MIT.
+3. Finish phase 1: `package.json` with pinned npm tools, and the minimal
+   example profile end to end (Profile Crate, one term, one example, one
+   invalid fixture, SHACL, rules page, preview).
+4. Continue with phases 2 to 7.
+
+**Tool versions known to work** (December 2026):
+`@crate-works/ro-crate-masp-tools@0.1.0` (`generate-masp-docs`),
+`@crate-works/ro-crate-masp-validator@0.1.0` (`masp-validate`),
+`ro-crate-html@0.1.6` (`rochtml`, needs the doctype prepended),
+rocrate-validator 0.14.0 (PyPI `roc-validator`), `markdownlint-cli2@0.24.2`,
+mkdocs 1.6 with `mkdocs-mermaid2-plugin`, Python 3.12, Node.js 22. Validate a
+crate with a generated SHACL folder:
+`rocrate-validator validate --extra-profiles-path <shacl-folder> -p <token>-<version> <crate>`
+(add `-p ro-crate-1.3` for the base checks).
+
+**Pending for the ARP profile** (phase 7), not decided yet:
+
+- The ARP source documents are EOSC AIssistant's Google Docs (the ARP concept,
+  the architecture briefing, the minimal requirements and an
+  AIssistant-perspective minimal example). They are not public; ask the user
+  for them if needed.
+- A proposal to describe MCP servers better, awaiting the user's decision:
+  each MCP server as a `SoftwareApplication` entity, the agent's
+  `softwareRequirements` pointing to the servers it needs, and the server's
+  tools listed with `featureList`.
+- The ARP licence is MIT for now; EOSC AIssistant has not chosen one. The
+  template suggests Apache-2.0.
+- The w3id namespace `https://w3id.org/eosc-aissistant/` is not registered;
+  the ARP's IRIs do not resolve yet.
+- DPV AI 2.3's `ai:hasTrainingData`, `ai:hasValidationData` and
+  `ai:hasTestingData` have shifted ranges, so the ARP uses FAIR4ML's
+  `trainedOn`, `validatedOn` and `testedOn`. Not reported upstream yet.
+- After the move, in Five Safes: link the AI Agent Execution module to the
+  ARP's new location, and remove the ARP page from `mkdocs.yml`, its steps
+  from `pages.yml` and its section from `README.md`.
+
 ## Contents
 
-1. [What the template provides](#what-the-template-provides)
-2. [Licences](#licences)
-3. [Proposed layout](#proposed-layout)
-4. [Terms outside the versioned profiles](#terms-outside-the-versioned-profiles)
-5. [External vocabularies and standards](#external-vocabularies-and-standards)
-6. [Released profiles](#released-profiles)
-7. [Modules](#modules)
-8. [Build, checks and publishing](#build-checks-and-publishing)
-9. [Lessons from the Five Safes and ARP work](#lessons-from-the-five-safes-and-arp-work)
-10. [Phases](#phases)
-11. [Decisions](#decisions)
-12. [Open questions](#open-questions)
-13. [Where to copy from](#where-to-copy-from)
+1. [Handover: start here](#handover-start-here)
+2. [What the template provides](#what-the-template-provides)
+3. [Licences](#licences)
+4. [Proposed layout](#proposed-layout)
+5. [Terms outside the versioned profiles](#terms-outside-the-versioned-profiles)
+6. [External vocabularies and standards](#external-vocabularies-and-standards)
+7. [Released profiles](#released-profiles)
+8. [Modules](#modules)
+9. [Build, checks and publishing](#build-checks-and-publishing)
+10. [Lessons from the Five Safes and ARP work](#lessons-from-the-five-safes-and-arp-work)
+11. [Phases](#phases)
+12. [Decisions](#decisions)
+13. [Open questions](#open-questions)
+14. [Where to copy from](#where-to-copy-from)
 
 ## What the template provides
 
@@ -399,8 +470,9 @@ Record each decision here with its date and reason.
 
 ## Where to copy from
 
-In [Five-Safes-RO-Crate](https://github.com/eScienceLab/Five-Safes-RO-Crate),
-branch `1.0` (and the fork `stain/Five-Safes-RO-Crate`):
+In [stain/Five-Safes-RO-Crate](https://github.com/stain/Five-Safes-RO-Crate),
+branch `1.0` (the ARP files are only in this fork; the rest is also in
+`eScienceLab/Five-Safes-RO-Crate`):
 
 Already copied (2026-12-03): `pages.yml` (generalised), `mkdocs.yml` (emptied
 nav and Signposting), `overrides/main.html`, `.markdownlint-cli2.jsonc`,
