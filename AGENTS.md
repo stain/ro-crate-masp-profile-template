@@ -17,7 +17,7 @@ record each decision in its Decisions section.
 
 The skills of [ro-crate-skills](https://github.com/stain/ro-crate-skills) are
 in `.agents/skills/` (Claude Code: install the plugin instead). Never edit
-them there; update them with `scripts/install_skills.sh`. Load them by task,
+them there; update them with `python scripts/install_skills.py`. Load them by task,
 before acting:
 
 | Task | Skill |

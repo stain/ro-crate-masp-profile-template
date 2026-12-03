@@ -29,12 +29,13 @@ agent RO-Crate, Profile Crates, MASP rules and the validators.
 committed in `.agents/skills/`, pinned to one commit. GitHub Copilot reads
 them there in its cloud agent on GitHub, the Copilot CLI and agent mode in
 VS Code, and so do Codex, Cursor, Gemini CLI and other agents. To update them
-to a newer commit, edit the commit in `scripts/install_skills.sh` and run it;
-it needs [GitHub CLI](https://cli.github.com/) 2.90.0 or later, logged in:
+to a newer commit, change `SKILLS_COMMIT` in `scripts/install_skills.py` and
+run it, on Windows, macOS or Linux. It needs Python and
+[GitHub CLI](https://cli.github.com/) 2.90.0 or later, logged in:
 
 ```sh
 gh auth login
-scripts/install_skills.sh
+python scripts/install_skills.py
 ```
 
 **Claude Code** does not read `.agents/skills/`. Install the skills as a
