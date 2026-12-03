@@ -716,6 +716,13 @@ Record each decision here with its date and reason.
   Markdown-first approach, and agents struggled without it. AGENTS.md and
   every custom agent load it first; it is CC0 like the rest of the template.
 
+- 2026-12-03: Entity pages are shown inside the specification, as the
+  subsections of its Requirements section (an mkdocs hook,
+  `hooks/entities.py`), not as pages of their own, so the specification reads
+  as one document and the menu shows its outline, as the first Copilot
+  test's hand-written page did. The files stay one per entity, as the source
+  of the rules.
+
 ## First Copilot test (2026-12-03)
 
 A copy of the template, `stain/ro-crate-test`, with the Jumpstart prompt

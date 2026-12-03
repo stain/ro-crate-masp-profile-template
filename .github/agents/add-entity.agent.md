@@ -55,8 +55,9 @@ short list of questions, before writing anything:
    for readers after it.
 2. The property that leads to it, on the page of the entity that refers to
    it (such as `hasPart` on `Root.md`), if there is one.
-3. A sentence or two and a link to the new page in the specification,
-   `docs/dev/index.md`.
+3. The page appears in the specification's Requirements section by itself;
+   if the Overview of `docs/dev/index.md` describes the kinds of entity,
+   add a sentence there too.
 4. The example: add such an entity to an example in `docs/dev/examples/`,
    so the example shows it and still passes.
 5. A test: a copy of the example in `tests/fixtures/<what-it-breaks>/` that

@@ -9,6 +9,11 @@ theme:
 # (the build workflow copies them into the site)
 exclude_docs: |
   */examples/**/*.md
+  */entities/*.md
+# Entity pages (docs/<version>/entities/*.md) are shown inside the specification
+# by this hook, where it has the line <!-- entities -->
+hooks:
+  - hooks/entities.py
 extra_css:
   - stylesheets/extra.css
 # The navigation menu is in docs/.nav.yml and docs/<version>/.nav.yml (awesome-nav plugin),

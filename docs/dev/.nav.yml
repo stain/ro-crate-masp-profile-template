@@ -3,9 +3,3 @@
 title: Development version
 nav:
   - Specification: index.md
-  - Entities:
-      - glob: "entities/*.md"
-        ignore_no_matches: true
-sort:
-  # entity pages A to Z (the site's menu lists versions newest first)
-  direction: asc

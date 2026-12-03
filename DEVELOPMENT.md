@@ -195,7 +195,8 @@ Example prompts, from getting oriented to releasing:
 | `docs/index.md` | The landing page: what the profile is, its versions, its terms |
 | `docs/dev/` | The development version: the draft of the next release, where all changes are made |
 | `docs/dev/index.md` | The specification |
-| `docs/dev/entities/<Name>.md` | One page per kind of entity, with its properties table: the source of the MASP rules |
+| `docs/dev/entities/<Name>.md` | One file per kind of entity, with its properties table: shown in the specification's Requirements, and the source of the MASP rules |
+| `hooks/entities.py` | Shows the entity pages inside the specification when the site is built |
 | `docs/dev/entities/context.yaml` | IRIs of the types and properties the entity pages use that are not schema.org |
 | `docs/dev/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules, generated from the specification's front matter and the entity pages; committed |
 | `docs/dev/profile/shacl/<token>/dev/` | SHACL generated from the MASP rules; committed |
@@ -206,7 +207,7 @@ Example prompts, from getting oriented to releasing:
 | `scripts/profile_tool.py` | Generates the Profile Crate, SHACL and terms page; releases a version; runs the checks and validators |
 | `tests/fixtures/<name>/` | Invalid RO-Crates, each breaking one requirement; not published |
 | `mkdocs.yml`, `overrides/main.html` | Site configuration and the FAIR Signposting `<link>`s in each page's `<head>` |
-| `docs/.nav.yml`, `docs/<version>/.nav.yml` | The site's menu: entity pages and released versions are added to it by pattern, with no edit |
+| `docs/.nav.yml`, `docs/<version>/.nav.yml` | The site's menu: released versions are added to it by pattern, with no edit |
 | `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules, the same rules as the entity pages |
 | `scripts/` | `masp_to_shacl.py` (SHACL from MASP rules) and `fix_xlsx_sync.py` (spreadsheet sync) |
 | `package.json`, `package-lock.json` | Pinned npm tools: `masp-validate`, `generate-masp-docs`, `rochtml`, `markdownlint-cli2` |
@@ -293,8 +294,10 @@ people who made them, the things they are about. A profile says which kinds
 of entity a crate has, and which properties each of them must or should
 have. In this repository each kind of entity has its own page in
 `docs/dev/entities/`, such as `Root.md` for the root dataset or `Note.md` for
-a lab note. These pages are part of the specification readers see, and the
-machine-readable rules (the Profile Crate's MASP rules, and from them the
+a lab note. Readers see them inside the specification, as the subsections of
+its *Requirements* section (where `docs/dev/index.md` has the line
+`<!-- entities -->`; `hooks/entities.py` puts them there when the site is
+built, the root dataset first). The machine-readable rules (the Profile Crate's MASP rules, and from them the
 SHACL shapes that rocrate-validator uses) are generated from them, so the two
 always agree.
 
@@ -346,8 +349,8 @@ More explanation, examples and advice, for readers only.
   `conformsTo: dct:conformsTo` or `BioSample: bioschemas:BioSample`, with
   their prefixes.
 
-A new page appears in the site's menu under *Development version →
-Entities* by itself. The profile's own details (name, description, licence,
+A new page appears in the specification, and in the menu's outline of it,
+by itself. The profile's own details (name, description, licence,
 authors) are at the top of `docs/dev/index.md`. After any change, run
 `python scripts/profile_tool.py generate`, then `validate`. With Copilot,
 the *add-entity* and *add-property* agents do this for you.

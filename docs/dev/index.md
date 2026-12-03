@@ -20,19 +20,45 @@ signposting:
 
 # TODO: profile name
 
-This page is the placeholder for the profile's specification, in its
-development version. See `DEVELOPMENT.md` in the repository for how to start
-a profile from the template.
+## Overview
 
-It will hold:
+TODO: what this profile is for: which RO-Crates follow it, who makes them,
+who uses them, and what it adds to [RO-Crate 1.3](https://w3id.org/ro/crate/1.3).
 
-* the profile's name, authors and licence (the version, status and permalink
-  are shown from the front matter above);
-* links to its Profile Crate (`profile/ro-crate-metadata.json`), the
-  Profile Crate's preview and the rules generated from its MASP rules;
-* the specification text, with requirement levels (MUST, SHOULD, MAY), and
-  links to the entity pages that state them precisely, such as the
-  [root data entity](entities/Root.md);
-* the terms it uses, from the profile's [terms](../terms/index.md) and from
-  external vocabularies and standards;
-* example RO-Crates, in `examples/<name>/`.
+## Using the profile
+
+A crate that follows this version of the profile lists its IRI, shown at the
+top of this page, in the `conformsTo` of its root dataset, and meets the
+requirements below. The key words MUST, SHOULD and MAY are to be interpreted
+as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+
+## Requirements
+
+Each kind of entity a crate has is described below, with the properties it
+MUST, SHOULD or MAY have. The same requirements are available as
+machine-readable rules, in the
+<a href="profile/ro-crate-metadata.json">Profile Crate</a>
+(<a href="profile/rules/">rules</a>,
+<a href="profile/ro-crate-preview.html">preview</a>).
+
+<!-- entities -->
+
+## Terms
+
+The profile's own terms are listed on the [terms](../terms/index.md) page;
+all other types and properties are from schema.org and the RO-Crate 1.3
+context unless stated otherwise.
+
+## Validation
+
+Check a crate against this version with
+[rocrate-validator](https://github.com/crs4/rocrate-validator), using the
+SHACL shapes in `profile/shacl/`, or with
+[masp-validate](https://github.com/crate-works/ro-crate-masp-validator),
+using the Profile Crate.
+
+## Examples
+
+- [Hello world](examples/hello-world/ro-crate-metadata.json)
+  (<a href="examples/hello-world/ro-crate-preview.html">preview</a>):
+  the smallest crate that follows the profile.

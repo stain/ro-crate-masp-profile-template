@@ -69,6 +69,13 @@ Front matter:
   `1..*`, `0..*`.
 - `class` (optional): the rule's name, if not the file name.
 
+Readers see the entity pages inside the specification, as subsections of
+its `## Requirements` section: `hooks/entities.py` inserts them, root first,
+where `docs/dev/index.md` has the line `<!-- entities -->`, shifts their
+headings two levels down, and turns links between entity pages into links
+within the page. They are not published as pages of their own, so link to
+them from `index.md` as `entities/<Name>.md` (the hook rewrites it).
+
 Body: the `# heading` is the name; the **first paragraph** is the short
 description copied into the rules (keep it one or two sentences); the rest is
 for readers. The `## Properties` table needs exactly the columns Property,
@@ -106,8 +113,9 @@ the class rule, `rangeIncludes` the Value, `sh:minCount` for MUST and
 ## Doing common tasks
 
 - **Add a kind of entity**: write its page; add the property that leads to
-  it on the entity that refers to it (such as `hasPart` on `Root.md`); link it
-  from `docs/dev/index.md`; add it to an example; add a fixture that breaks
+  it on the entity that refers to it (such as `hasPart` on `Root.md`); it
+  appears in the specification by itself, so only mention it in the
+  Overview if it helps; add it to an example; add a fixture that breaks
   one of its MUSTs. The *add-entity* agent describes this in full.
 - **Add or change a property**: change the row; update examples (every
   example must still pass) and, for a MUST, add a fixture without it. Making a
@@ -120,8 +128,9 @@ the class rule, `rangeIncludes` the Value, `sh:minCount` for MUST and
   (`owl:deprecated`, `dct:isReplacedBy`, `skos:historyNote`). Map it in
   `context.yaml` to use it on entity pages.
 - **The site menu** builds itself from `docs/.nav.yml` and
-  `docs/dev/.nav.yml`: new entity pages and releases appear without edits. Do
-  not add pages to `mkdocs.yml`.
+  `docs/dev/.nav.yml` (released versions appear by pattern), and shows the
+  specification's outline, including each entity. Do not add pages to
+  `mkdocs.yml`.
 - **Release** only when the user asks: `python scripts/profile_tool.py
   release <version>` freezes `docs/dev/` as `docs/<version>/`; then commit,
   tag and push the tag. Never edit a released `docs/<version>/`.
