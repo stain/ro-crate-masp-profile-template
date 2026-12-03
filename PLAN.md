@@ -625,7 +625,8 @@ Record each decision here with its date and reason.
 - 2026-12-03: Keep the Five Safes setup: mkdocs with the readthedocs theme,
   `overrides/main.html` for Signposting, the same GitHub Actions workflow
   (reshaped for releases in phase 4).
-- 2026-12-03: Vendor `masp_to_shacl.py` (from ro-crate-skills, commit 6f90742)
+- 2026-12-03: Vendor `masp_to_shacl.py` (from ro-crate-skills, commit 6f90742,
+  since updated to release v0.3.2)
   and `fix_xlsx_sync.py` (from Five Safes) in `scripts/`, keeping their
   licences (Apache-2.0 and MIT). The stylesheet from Five Safes is MIT.
 

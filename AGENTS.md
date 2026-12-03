@@ -16,9 +16,9 @@ record each decision in its Decisions section.
 ## Skills to load
 
 The skills of [ro-crate-skills](https://github.com/stain/ro-crate-skills) are
-in `.agents/skills/` (Claude Code: install the plugin instead). Never edit
-them there; update them with `python scripts/install_skills.py`. Load them by task,
-before acting:
+in `.agents/skills/`, release v0.3.2 (Claude Code: install the plugin
+instead). Never edit them there; update them with the `gh skill install`
+command in the README. Load them by task, before acting:
 
 | Task | Skill |
 |---|---|

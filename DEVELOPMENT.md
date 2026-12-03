@@ -40,7 +40,7 @@ the names, IRIs, licence and authors in one step.
 | `.github/workflows/pages.yml` | Checks, builds and deploys the site |
 | `requirements.txt` | Python packages for the site |
 | `AGENTS.md`, `PLAN.md` | Instructions for coding agents, and the plan with its decisions |
-| `.agents/skills/` | RO-Crate skills for coding agents, pinned; updated with `python scripts/install_skills.py` |
+| `.agents/skills/` | RO-Crate skills for coding agents, pinned; installed and updated with `gh skill install`, see the README |
 
 Generated files (the site, rules pages, RO-Crate previews, SHACL) are not
 edited by hand: change their source and regenerate.

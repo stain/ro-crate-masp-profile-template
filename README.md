@@ -28,15 +28,29 @@ agent RO-Crate, Profile Crates, MASP rules and the validators.
 **GitHub Copilot, Codex and others: nothing to install.** The skills are
 committed in `.agents/skills/`, pinned to one commit. GitHub Copilot reads
 them there in its cloud agent on GitHub, the Copilot CLI and agent mode in
-VS Code, and so do Codex, Cursor, Gemini CLI and other agents. To update them
-to a newer commit, change `SKILLS_COMMIT` in `scripts/install_skills.py` and
-run it, on Windows, macOS or Linux. It needs Python and
-[GitHub CLI](https://cli.github.com/) 2.90.0 or later, logged in:
+VS Code, and so do Codex, Cursor, Gemini CLI and other agents.
+
+To install or update them, run this in the repository folder, on Windows,
+macOS or Linux, with [GitHub CLI](https://cli.github.com/) 2.90.0 or later,
+logged in (`gh auth login`; without it GitHub's API limit stops the install
+part way). Change `v0.3.2` to a newer
+[release](https://github.com/stain/ro-crate-skills/releases) to update, and
+the release named in `NOTICE` with it:
 
 ```sh
-gh auth login
-python scripts/install_skills.py
+gh skill install stain/ro-crate-skills --all --pin v0.3.2 --dir .agents/skills --force
 ```
+
+To see which release is the latest, and what changed in it:
+
+```sh
+gh release view --repo stain/ro-crate-skills
+```
+
+or look at <https://github.com/stain/ro-crate-skills/releases>. The skills
+installed here record their release as `github-ref` in each `SKILL.md`'s
+front matter. When updating, also update `scripts/masp_to_shacl.py` from the
+same release (`skills/ro-crate-masp/scripts/` there).
 
 **Claude Code** does not read `.agents/skills/`. Install the skills as a
 plugin instead, once per user, by typing these commands in Claude Code:
