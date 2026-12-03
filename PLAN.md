@@ -1,0 +1,373 @@
+# PLAN: a template repository for MASP-enabled RO-Crate profiles
+
+Status: plan only. Nothing below is built yet, apart from this skeleton.
+
+This repository will become a template for writing an
+[RO-Crate](https://www.researchobject.org/ro-crate/) profile as a human-readable
+specification together with a machine-actionable
+[Profile Crate](https://www.researchobject.org/ro-crate/specification/1.3/profiles.html#profile-crate)
+whose [MASP](https://github.com/Language-Research-Technology/ro-crate-masp) rules
+are the single source for validation: SHACL shapes for
+[rocrate-validator](https://github.com/crs4/rocrate-validator), rules pages, a
+spreadsheet copy and editor support. It generalises what was built by hand in
+the [Five Safes RO-Crate](https://github.com/eScienceLab/Five-Safes-RO-Crate)
+repository (branch `1.0`), first for the Five Safes core profile and its
+Statistical Output Checking module, then for the EOSC AIssistant Agent
+Resource Package (ARP) profile, which was drafted there and should later move
+to a repository made from this template.
+
+Work through the phases in order; each ends with something that builds and
+validates. Record decisions in the [Decisions](#decisions) section as they are
+made.
+
+## Contents
+
+1. [What the template provides](#what-the-template-provides)
+2. [Proposed layout](#proposed-layout)
+3. [Terms outside the versioned profiles](#terms-outside-the-versioned-profiles)
+4. [External vocabularies and standards](#external-vocabularies-and-standards)
+5. [Released profiles](#released-profiles)
+6. [Modules](#modules)
+7. [Build, checks and publishing](#build-checks-and-publishing)
+8. [Lessons from the Five Safes and ARP work](#lessons-from-the-five-safes-and-arp-work)
+9. [Phases](#phases)
+10. [Decisions](#decisions)
+11. [Open questions](#open-questions)
+12. [Where to copy from](#where-to-copy-from)
+
+## What the template provides
+
+For someone starting a new profile, the template should give, ready to edit:
+
+- a specification page in Markdown, built with mkdocs and published on GitHub Pages;
+- a Profile Crate (RO-Crate 1.3, `["Dataset", "Profile"]`) with MASP rules, its
+  JSON-LD context, and an RO-Crate preview;
+- a version-less term set, published apart from the versioned profile
+  (see [Terms](#terms-outside-the-versioned-profiles));
+- a register of the external vocabularies and standards the profile uses
+  (see [External vocabularies](#external-vocabularies-and-standards));
+- generated artefacts, never edited by hand: SHACL shapes, the rules page
+  (`generate-masp-docs`), the spreadsheet copy, RO-Crate previews;
+- example RO-Crates, valid and invalid fixtures, and CI that checks them with
+  `masp-validate`, rocrate-validator (RO-Crate 1.3 and the profile's SHACL), and
+  the repository's own consistency checks;
+- FAIR Signposting `<link>`s in the specification page's `<head>`
+  (`describedby` the Profile Crate, `cite-as` the permalink, `license`,
+  `author`, `type`);
+- a release process that freezes each released version at its own path, with
+  w3id permalinks and a DOI;
+- `AGENTS.md`, telling coding agents how to work in the repository and which
+  skills to load.
+
+## Proposed layout
+
+A first proposal, to be settled in phase 1. `<profile>` and `<version>` are
+placeholders.
+
+```text
+AGENTS.md, CLAUDE.md          # agent card (CLAUDE.md imports AGENTS.md)
+README.md, PLAN.md, CITATION.cff, LICENSE
+mkdocs.yml                    # nav, exclude_docs for example payloads, extra.signposting
+overrides/main.html           # Signposting <link>s from extra.signposting
+requirements.txt              # mkdocs and plugins, pinned
+package.json                  # pinned npm tools: masp tools, masp validator, ro-crate-html
+.markdownlint-cli2.jsonc
+.github/workflows/pages.yml   # build, check, deploy
+.github/workflows/check.yml   # pull request checks, if kept separate
+docs/
+  index.md                    # the specification of the development version
+  terms/
+    index.md                  # one section per term, anchors = term names
+    ro-crate-metadata.json    # the version-less term set, as its own crate
+  profile/
+    ro-crate-metadata.json    # the Profile Crate, MASP rules (source)
+    context.jsonld            # prefixes and short terms the profile needs
+  examples/<name>/            # example RO-Crates with payload files
+  modules/<module>.md         # optional modules, each with its own Profile Crate
+  modules/<module>/ro-crate-metadata.json
+masp/
+  profile-text.md             # template for the generated rules page
+scripts/
+  masp_to_shacl.py            # vendored from ro-crate-skills, or fetched at a pinned commit
+  fix_xlsx_sync.py            # keeps only real edits when syncing the spreadsheet back
+  check_crates.py             # repository checks (see below)
+tests/masp/
+  valid/, invalid/            # fixtures: each invalid one breaks one requirement
+generated (not committed, built in CI): shacl/, rules/, ro-crate-preview.html files, *.xlsx
+```
+
+Whether the SHACL folder and the spreadsheet are committed or only built is a
+decision for phase 1: Five Safes commits both; committing makes them reviewable
+in pull requests, building avoids stale copies. A middle way is to commit them
+and have CI fail when regenerating them changes anything.
+
+## Terms outside the versioned profiles
+
+Problem seen in Five Safes (its `TODO.md`): terms were minted under the
+versioned profile IRI, such as `https://w3id.org/5s-crate/1.0-DRAFT#EgressSnapshot`,
+so every new version, and even leaving `-DRAFT`, changes every term's IRI and
+breaks crates written against the earlier one. The ARP draft avoided this with
+a version-less `DefinedTermSet`, `https://w3id.org/eosc-aissistant/arp-profile/terms/`.
+
+Plan:
+
+- **One version-less namespace per profile family**, such as
+  `https://w3id.org/<profile>/terms/`, with slash IRIs
+  (`.../terms/AgentCard`). The w3id rules redirect `terms/<Name>` to the term's
+  anchor on the terms page, `terms/#<Name>`, and serve JSON-LD or Turtle by
+  content negotiation. Decide slash or hash in phase 1; slash IRIs keep a
+  separate document per term possible later.
+- **A terms crate**, `docs/terms/ro-crate-metadata.json`: an RO-Crate whose root is
+  the `DefinedTermSet` (or describes it), with one `DefinedTerm` per term
+  (`name`, `description`, `termCode`, `inDefinedTermSet`), properties as
+  `["DefinedTerm", "rdf:Property"]`, and SKOS mappings to other vocabularies
+  (`skos:broadMatch`, `skos:closeMatch`, `skos:relatedMatch`). Consider making it a
+  MASP schema crate, so editors can offer the terms.
+- **The terms page**, `docs/terms/index.md`, generated from the terms crate or
+  checked against it in CI, one heading per term.
+- **Versioned profiles reference the term set**, with a `ResourceDescriptor` of
+  role `vocabulary`, and list the terms they use. A profile version records which
+  terms it introduced.
+- **Term lifecycle**: a term's meaning never changes and a term is never
+  removed. A replaced term stays, marked deprecated (`owl:deprecated true`, or
+  `creativeWorkStatus` "Deprecated") with `schema:supersededBy` or
+  `dct:isReplacedBy` its successor, and `skos:historyNote` saying since which
+  profile version. Pick one convention in phase 2.
+- **Value sets** (such as ARP's agent types `arp:A2A`, `arp:LangGraph`, ...) are
+  terms in the same set, grouped by `DefinedTermSet`s of their own if they need a
+  closed list for an `ItemList` constraint.
+- **Examples need not describe the terms they use.** The Profile Crate (and the
+  terms crate) describe them; MASP rules accept term values referenced only by
+  IRI through a regex `PropertyValue` (`/^https?:\/\//`), as the ARP rules do. An
+  example MAY describe them to make its own preview readable.
+
+## External vocabularies and standards
+
+Two kinds of external reference need different handling.
+
+**Vocabularies whose terms a crate uses** (DPV and its extensions, FAIR4ML,
+Workflow Run Crate terms, Dublin Core):
+
+- Bind each prefix in the profile's `context.jsonld`, and repeat the warning
+  that an unbound prefix silently turns `dpv:hasRisk` into an IRI with scheme
+  `dpv`. Values in `@id` need full IRIs.
+- List each vocabulary in the Profile Crate as a `DefinedTermSet` with
+  `version` and `url`, linked by a `ResourceDescriptor` of role `vocabulary`, and
+  each term the profile uses as a `DefinedTerm` with `termCode` and the
+  vocabulary's own definition.
+- **Verify every external term exists** before using it: a script downloads the
+  vocabulary (for DPV: `curl -H 'Accept: text/turtle' https://w3id.org/dpv/ai`) and
+  checks the IRIs the Profile Crate and examples use. The ARP work found that
+  DPV AI 2.3's `ai:hasTrainingData`, `ai:hasTestingData` and
+  `ai:hasValidationData` have shifted ranges; such findings go in the profile's
+  notes and, upstream, as issues.
+- Some contexts are needed in addition to the RO-Crate one, such as
+  `https://w3id.org/ro/terms/workflow-run/context` for `ContainerImage`: list them
+  in the specification and the examples.
+
+**Standards that files conform to** (Agent Spec, A2A, MCP schemas, OpenAPI,
+JSON Schema, Croissant, Bioschemas profiles, ...), following RO-Crate 1.3 and the
+ARP draft:
+
+- `conformsTo` names the **exact version**: a JSON Schema `$id`, a versioned
+  specification URL, or a DOI. Never a "latest" URL.
+- The exact version is typed `["CreativeWork", "Profile"]` (RO-Crate 1.3 types
+  `conformsTo` targets as `Profile`; `Standard` is for `encodingFormat` targets)
+  and identifies the standard as a whole with `dct:isVersionOf`, a version-less
+  entity typed `["CreativeWork", "Standard"]`. A standard without versions is
+  itself the `Profile`. Selecting "any version of A2A" is then the SPARQL path
+  `dct:conformsTo/dct:isVersionOf`.
+- The Profile Crate keeps a **register of recognised standards**: an `ItemList`
+  of the version-less entities, each with `dct:hasVersion` the versions the
+  profile recommends. Examples reference them by IRI and need not describe them.
+- CI checks that every IRI an example references is described in the example or
+  in the Profile Crate (the ARP check found an undescribed licence this way).
+
+## Released profiles
+
+Requirements:
+
+- Each released version is served at its own path, such as
+  `https://w3id.org/<profile>/<version>`, and never changes after release.
+  `https://w3id.org/<profile>` (version-less) points to the latest release, and
+  `https://w3id.org/<profile>/dev` or similar to the development version.
+- The version-less profile entity, typed `["CreativeWork", "Standard"]` or
+  `Profile`, lists released versions with `dct:hasVersion`; each version has
+  `dct:isVersionOf` it, and `pav:previousVersion` the release before.
+- Draft markers stay out of identifiers that outlive the draft: no `-DRAFT` in
+  term IRIs (terms are version-less anyway), and a release candidate is a
+  pre-release version with its own path, not a renamed draft.
+- rocrate-validator requires the SHACL folder's version to match a version in
+  the profile IRI ("Inconsistent versions found"): generate `shacl/<token>/<version>/`
+  per release.
+- Each release gets a DOI (GitHub release with Zenodo integration, or a
+  deposit of the Profile Crate itself as an RO-Crate with `rocrate-zenodo`),
+  `CITATION.cff`, a changelog entry, and `datePublished` and
+  `creativeWorkStatus` set in the Profile Crate.
+
+Options for building the versions, to decide in phase 4:
+
+1. **Build from git tags**: CI checks out each release tag and builds it into
+   `site/<version>/`, and the default branch into `site/dev/`. Releases stay
+   immutable because tags are. Needs a CI matrix and a merge step.
+2. **mike** (versioned mkdocs): deploys each version to the `gh-pages` branch
+   under its own folder with a version selector. Works best with the Material
+   theme; the Five Safes site uses readthedocs.
+3. **Frozen folders**: copy a release into `docs/<version>/` and never edit it.
+   Simple, but duplicates everything in the main branch.
+
+Option 1 is the likely choice; prototype it in phase 4.
+
+w3id: one pull request to [perma-id/w3id.org](https://github.com/perma-id/w3id.org)
+per profile family, with an `.htaccess` that redirects versions, `terms/<Name>`,
+`context` and content negotiation (HTML page, `ro-crate-metadata.json`,
+Turtle of the terms). Draft it in phase 4, submit when the first version is
+released.
+
+## Modules
+
+A profile may have modules, as Five Safes does: each module is a profile of its
+own (`isProfileOf` the core), with its own page, Profile Crate, MASP rules,
+SHACL folder and examples, declared alongside the core in a crate's
+`conformsTo`. The template should support zero or more modules with the same
+layout and CI steps, generated per module from one list in a config file, so
+adding a module does not mean editing the workflow by hand.
+
+## Build, checks and publishing
+
+CI steps, generalised from the Five Safes `pages.yml`:
+
+1. markdownlint (`markdownlint-cli2`, with the Five Safes configuration, which
+   checks link fragments).
+2. `mkdocs build`. Example payload Markdown files are listed in `exclude_docs`
+   and copied into the site as they are, because mkdocs would otherwise render
+   them as pages.
+3. For each Profile Crate: `generate-masp-docs` into `rules/` (fixing the
+   `describedby` link one level up), and `masp_to_shacl.py` into `shacl/`
+   (checked for changes if committed).
+4. For each Profile Crate and example: `rochtml` (ro-crate-html 0.1.6), then
+   prepend `<!DOCTYPE html>`, which it omits and RO-Crate 1.3 requires.
+5. Validation, failing the build on errors:
+   - each Profile Crate against the MASP profile;
+   - each example and valid fixture: `masp-validate` exits 0, rocrate-validator
+     passes `ro-crate-1.3` and the profile's SHACL;
+   - each invalid fixture fails with `masp-validate` or SHACL (note the cases
+     where only one of them can detect the problem);
+   - `check_crates.py`: no duplicate `@id` (wpsld warns about them; a generator
+     bug produced some in the ARP Profile Crate), every referenced IRI described
+     in the crate or the Profile Crate, every file in an example folder described,
+     every external term found in its vocabulary.
+6. Deploy to GitHub Pages from the default branch; upload the site as an
+   artifact for pull requests.
+
+Local use: a `Makefile` or `scripts/build.sh` that runs the same steps, so
+authors and agents run exactly what CI runs.
+
+## Lessons from the Five Safes and ARP work
+
+Carry these into the template's documentation and checks:
+
+- MASP selects class rules by type only. A requirement on an entity marked by
+  `additionalType` (a state schema, a check carrying a module term) cannot be a
+  count; state it in the specification, or choose types that make it selectable
+  (for example `File` + `SoftwareSourceCode` + `ComputationalWorkflow` for an
+  agent definition).
+- `masp-validate` only reports class counts; an entity failing a property rule
+  just does not count. SHACL from `masp_to_shacl.py` checks every entity of a
+  class. Say in the profile which reading is meant.
+- A MASP range of `URL` rejects references to entities not described in the
+  crate. Use a regex `PropertyValue` for "any IRI".
+- RO-Crate 1.3 rules that tripped examples: a `ComputationalWorkflow` must be a
+  `File`; every data entity, including an external `Dataset` referenced by DOI,
+  must be reachable through `hasPart`; a `SoftwareApplication` needs `url` and
+  `version`; the metadata descriptor's `conformsTo` should have a single value.
+- Links from the specification to files generated after mkdocs (previews, rules
+  pages) must be raw `<a href>`s: mkdocs does not rewrite links to files that do
+  not exist when it builds.
+- Signposting: GitHub Pages cannot send `Link` headers, so the links go in the
+  HTML `<head>` via `overrides/main.html` and `extra.signposting` in `mkdocs.yml`.
+- `generate-masp-docs -x` rewrites the whole JSON when syncing a spreadsheet back
+  (RO-Crate 1.2, string counts, reordered lists); `fix_xlsx_sync.py` keeps only
+  the edits.
+- Check external facts before writing them: DOIs, versions, licences, schema
+  `$id`s. The ARP work verified each with `curl` or the publisher's API.
+
+## Phases
+
+1. **Skeleton** (in this repository)
+   - [ ] Decide the open questions below, the layout, and template mechanics.
+   - [ ] Add mkdocs, Signposting override, markdownlint config, pinned tools.
+   - [ ] A minimal example profile ("example-profile") with one class rule, one
+     term, one example crate and one invalid fixture, end to end.
+2. **Terms**
+   - [ ] Terms crate and terms page, with the deprecation convention.
+   - [ ] Rules accepting term values by IRI; check that every term used is defined.
+3. **Checks and CI**
+   - [ ] `check_crates.py` and the validation steps; build script shared by CI and
+     local use.
+   - [ ] Pull request builds with an uploaded preview.
+4. **Releases**
+   - [ ] Build versions from tags into their own paths; version-less landing.
+   - [ ] Draft the w3id `.htaccess`; DOI on release; `CITATION.cff`.
+5. **Modules**
+   - [ ] Optional modules driven by a config list.
+6. **Template mechanics**
+   - [ ] Parametrise names, IRIs, token, licence and authors (copier or GitHub
+     template plus a setup script), and document "starting a new profile".
+7. **First users**
+   - [ ] Move the ARP profile from Five Safes into a repository made from the
+     template (see below).
+   - [ ] Consider moving Five Safes onto the template's build.
+
+### Moving the ARP profile out
+
+From Five Safes `docs/modules/agent-resource-package*` and
+`masp/agent-resource-package-text.md`: the specification page, the Profile
+Crate, `context.jsonld`, SHACL, and both examples. Its terms already use the
+version-less `https://w3id.org/eosc-aissistant/arp-profile/terms/`, so they
+become the terms crate as they are. Afterwards, the Five Safes AI Agent
+Execution module links to the ARP's new location.
+
+## Decisions
+
+Record each decision here with its date and reason.
+
+- 2026-12-03: The template's MASP rules are the single source; SHACL, rules
+  pages and spreadsheets are generated from them.
+- 2026-12-03: Terms live in a version-less namespace outside the versioned
+  profiles.
+
+## Open questions
+
+- Licence of the template and of profiles made from it (Five Safes uses MIT; the
+  ARP draft uses MIT for now).
+- Name and home of this repository (GitHub organisation).
+- Template mechanics: [copier](https://copier.readthedocs.io/) (can update
+  existing profiles from the template) or a GitHub template repository plus a
+  setup script.
+- mkdocs theme: readthedocs (as Five Safes) or Material (needed for mike).
+- Commit generated SHACL and spreadsheets, or build them only.
+- Slash or hash term IRIs; terms page generated from the terms crate or written
+  by hand and checked.
+- Vendor `masp_to_shacl.py` and `fix_xlsx_sync.py`, or fetch them at a pinned
+  commit; their licences.
+
+## Where to copy from
+
+In [Five-Safes-RO-Crate](https://github.com/eScienceLab/Five-Safes-RO-Crate),
+branch `1.0` (and the fork `stain/Five-Safes-RO-Crate`):
+
+| What | Path |
+|---|---|
+| Site build, rules pages, SHACL, previews, Pages deploy | `.github/workflows/pages.yml` |
+| mkdocs configuration with `exclude_docs` and `extra.signposting` | `mkdocs.yml` |
+| Signposting `<link>`s | `overrides/main.html` |
+| markdownlint configuration | `.markdownlint-cli2.jsonc` |
+| Rules page templates | `masp/*-text.md` |
+| Spreadsheet sync fix | `masp/fix_xlsx_sync.py` |
+| Updating the Profile Crates, SHACL commands | `README.md`, section "Updating the Profile Crates" |
+| Fixtures and how to run them | `tests/masp/` and its `README.md` |
+| Core Profile Crate with MASP rules | `docs/ro-crate-metadata.json` |
+| A module's Profile Crate | `docs/modules/statistical-output-checking/` |
+| The ARP Profile Crate: version-less terms, SKOS mappings, standards register, IRI regex | `docs/modules/agent-resource-package/` |
+| Two ARP examples, minimal and full | `docs/modules/agent-resource-package/example-minimal/`, `example/` |
