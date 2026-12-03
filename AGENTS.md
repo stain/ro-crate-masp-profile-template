@@ -23,9 +23,10 @@ First find out which situation you are in:
   authors (with ORCIDs), licence and IRI namespace, unless the task already
   says; do not guess them. Then write the profile as asked; without other
   instructions, make the minimal "hello world" draft described in
-  `.github/agents/setup-profile.agent.md`. You cannot enable GitHub Pages:
-  remind the user, in your reply or pull request, to enable it once under
-  *Settings → Pages → Source: GitHub Actions*.
+  `.github/agents/setup-profile.agent.md`. You cannot change repository
+  settings: remind the user, in your reply or pull request, to enable GitHub
+  Pages and the Copilot firewall allowlist (steps 4 and 5 of "Starting a new
+  profile").
 - **A profile**: no `template-dev/` folder. Work on the profile; the template
   plan does not apply.
 - **The template itself**: the remote is
@@ -62,10 +63,14 @@ before changing rules.
   (SHACL, rules pages, previews, spreadsheets) by hand: change the rules and
   regenerate.
 - After changing a Profile Crate or an example, run the checks in
-  DEVELOPMENT.md: markdownlint, `mkdocs build --strict`, `masp-validate` for
+  DEVELOPMENT.md ("Building and checking locally"): markdownlint, `mkdocs build --strict`, `masp-validate` for
   each example and fixture, and rocrate-validator with `ro-crate-1.3` and the
   profile's SHACL. Report failures as they are; if a check could not run,
-  say so instead of reporting success.
+  or the network blocked a host it needs, say so instead of reporting
+  success. A run on a temporary, altered copy (such as with the context
+  inlined) is only an indication: say that is what you did.
+- The tools are pinned in `package.json` (run them with `npx --no-install`)
+  and `requirements.txt`; do not install other versions.
 - Terms are version-less and never change meaning; deprecate, do not remove.
 - Check external facts before writing them: DOIs, standard versions, schema
   `$id`s, licences, vocabulary terms. Do not invent identifiers, authors,

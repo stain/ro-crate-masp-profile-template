@@ -1,4 +1,13 @@
 {
+  // Files to check when markdownlint-cli2 runs without arguments.
+  "globs": ["**/*.md"],
+  "ignores": [
+    "node_modules/**",
+    ".agents/**",
+    "site/**",
+    ".venv/**",
+    ".conda_env/**"
+  ],
   "config": {
     // Check likely markup errors without enforcing unrelated style rules.
     "default": false,

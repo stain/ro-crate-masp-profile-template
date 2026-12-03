@@ -111,8 +111,9 @@ crate with a generated SHACL folder:
 11. [Eli's template and a Markdown-first approach](#elis-template-and-a-markdown-first-approach)
 12. [Phases](#phases)
 13. [Decisions](#decisions)
-14. [Open questions](#open-questions)
-15. [Where to copy from](#where-to-copy-from)
+14. [First Copilot test (2026-12-03)](#first-copilot-test-2026-12-03)
+15. [Open questions](#open-questions)
+16. [Where to copy from](#where-to-copy-from)
 
 ## What the template provides
 
@@ -190,8 +191,7 @@ scripts/
   masp_to_shacl.py            # vendored from ro-crate-skills (Apache-2.0)
   fix_xlsx_sync.py            # keeps only real edits when syncing the spreadsheet back (MIT)
   check_crates.py             # repository checks (see below)
-tests/masp/
-  valid/, invalid/            # fixtures: each invalid one breaks one requirement
+tests/fixtures/<name>/        # invalid crates, each breaking one requirement (valid ones are the examples)
 generated (not committed, built in CI): shacl/, rules/, ro-crate-preview.html files, *.xlsx
 ```
 
@@ -580,7 +580,9 @@ the shapes.
      markdownlint configuration and the Pages workflow from Five Safes, with
      the workflow's rules pages driven by a `PROFILE_CRATES` list
      (2026-12-03). Not yet run on GitHub.
-   - [ ] Pin the npm tools in `package.json` instead of in the workflow.
+   - [x] Pin the npm tools in `package.json` and `package-lock.json`, and
+     rocrate-validator in `requirements.txt`; install them for Copilot's
+     cloud agent in `copilot-setup-steps.yml` (2026-12-03).
    - [ ] A minimal example profile ("example-profile") with one class rule, one
      term, one example crate and one invalid fixture, end to end.
 2. **Terms**
@@ -645,6 +647,40 @@ Record each decision here with its date and reason.
   pinned to a release (v0.3.2) with `gh skill install`, so GitHub Copilot's
   cloud agent and other agents have them without installing anything.
 
+- 2026-12-03: Layout, as the first Copilot test chose it: SHACL committed in
+  `docs/profile/shacl/<token>/<version>/`; valid examples in
+  `docs/examples/<name>/`; invalid fixtures in `tests/fixtures/<name>/`, not
+  published. Settles "commit generated SHACL" for SHACL (spreadsheets still
+  open); CI should check that regenerating it gives no diff (phase 3).
+- 2026-12-03: Prepare Copilot's cloud agent: pinned tools installed in
+  `copilot-setup-steps.yml` (it runs before the agent's firewall), and each
+  profile adds `w3id.org`, `www.researchobject.org` and `unpkg.com` to its
+  Copilot firewall allowlist, which a template cannot ship.
+
+## First Copilot test (2026-12-03)
+
+A copy of the template, `stain/ro-crate-test`, with the Jumpstart prompt
+asking for a "Note taking Profile" (draft PR #1). Copilot (Claude Sonnet 5.5)
+set up the repository as `DEVELOPMENT.md` describes, wrote a specification
+with four classes, MASP rules, generated SHACL, an example and a fixture, in
+36 turns. Rechecked outside the firewall: the example passes and the fixture
+fails both `masp-validate` and rocrate-validator (85 of 88 checks passed, 3
+skipped), and the SHACL regenerates identically. Findings, fixed above unless
+noted:
+
+- The firewall blocked `w3id.org` (RO-Crate context, for both validators),
+  `unpkg.com` (mkdocs' mermaid plugin) and `api.github.com` (a Node tool).
+  The agent validated copies with the context inlined, and said so.
+- The `ro-crate` npm library behind `masp-validate` bundles only the
+  RO-Crate 1.2 context, and when fetching another one fails it silently uses
+  an empty context. TODO: report upstream (ro-crate-js and the MASP
+  validator); the agent had to read the validator's source to find out.
+- It had to edit `pages.yml` to drop the `template-dev/` markdownlint glob;
+  the globs are now in `.markdownlint-cli2.jsonc`.
+- It chose `BioSample` (Bioschemas, outside the RO-Crate context) and said
+  so. Profiles will often need terms from Bioschemas or elsewhere: the terms
+  and vocabulary phases should give agents a pattern for that.
+
 ## Open questions
 
 - Start from Eli's template (fork or merge into it) or keep this repository,
@@ -658,7 +694,7 @@ Record each decision here with its date and reason.
 - Template mechanics: [copier](https://copier.readthedocs.io/) (can update
   existing profiles from the template) or a GitHub template repository plus a
   setup script.
-- Commit generated SHACL and spreadsheets, or build them only.
+- Commit generated spreadsheets, or build them only (SHACL: committed).
 - Slash or hash term IRIs; terms page generated from the terms crate or written
   by hand and checked.
 - How to keep the vendored `masp_to_shacl.py` in step with ro-crate-skills.

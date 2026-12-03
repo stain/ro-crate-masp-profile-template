@@ -29,9 +29,20 @@ version. Parts of the template are still to be built (see the
      `AGENTS.md` uses it to tell that the profile is not set up yet.
 4. Enable GitHub Pages (see [Publishing on GitHub Pages](#publishing-on-github-pages)).
    An agent cannot do this for you.
+5. If you use GitHub Copilot's cloud agent, let it reach the hosts the
+   validators and the site build need. Its firewall allows package registries
+   (npm, PyPI) by default, but not these. Under *Settings → Copilot →
+   Internet access → Copilot in the cloud → Custom allowlist*, add a rule for
+   each, then *Save changes*:
+   - `w3id.org` and `www.researchobject.org`: the RO-Crate JSON-LD context;
+   - `unpkg.com`: the diagram library that mkdocs' mermaid plugin loads.
+
+   `.github/workflows/copilot-setup-steps.yml` installs the tools before the
+   firewall starts, so they need nothing else. An agent cannot change these
+   settings for you.
 
 With GitHub Copilot, the *setup-profile* agent
-(`.github/agents/setup-profile.agent.md`) does step 3 and reminds you of step 4,
+(`.github/agents/setup-profile.agent.md`) does step 3 and reminds you of steps 4 and 5,
 and adds a minimal "hello world" draft to build on: one requirement on the
 root data entity, a Profile Crate with its MASP rules, generated SHACL, a
 valid example and an invalid fixture, all validated. On GitHub, open the new
@@ -154,49 +165,81 @@ Example prompts, from getting oriented to releasing:
 
 | Path | What |
 |---|---|
-| `docs/` | The site: the specification (`index.md`) and, *planned*, the Profile Crate in `docs/profile/`, terms and examples |
+| `docs/index.md` | The specification |
+| `docs/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules: the source of the rules |
+| `docs/profile/shacl/<token>/<version>/` | SHACL generated from the MASP rules with `scripts/masp_to_shacl.py`; committed |
+| `docs/examples/<name>/` | Example RO-Crates that follow the profile, published on the site |
+| `tests/fixtures/<name>/` | Invalid RO-Crates, each breaking one requirement; not published |
 | `mkdocs.yml`, `overrides/main.html` | Site configuration and the FAIR Signposting `<link>`s in each page's `<head>` |
 | `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules |
 | `scripts/` | `masp_to_shacl.py` (SHACL from MASP rules) and `fix_xlsx_sync.py` (spreadsheet sync) |
+| `package.json`, `package-lock.json` | Pinned npm tools: `masp-validate`, `generate-masp-docs`, `rochtml`, `markdownlint-cli2` |
+| `requirements.txt` | Python packages: mkdocs and rocrate-validator |
+| `.markdownlint-cli2.jsonc` | Which Markdown files are checked, and how |
 | `.github/workflows/pages.yml` | Checks, builds and deploys the site |
-| `requirements.txt` | Python packages for the site |
+| `.github/workflows/copilot-setup-steps.yml` | Installs the tools for GitHub Copilot's cloud agent before it starts |
 | `AGENTS.md` | Instructions for coding agents (`CLAUDE.md` imports it) |
 | `.github/agents/` | Custom Copilot agents for common tasks, such as `setup-profile` |
 | `template-dev/` | Only for maintaining the template; deleted when a profile is set up |
 | `.agents/skills/` | RO-Crate skills for coding agents, pinned; updated with `gh skill install`, see [The RO-Crate skills](#the-ro-crate-skills) |
+
+`<token>` is a short name for the profile, such as `note-taking`, and
+`<version>` its version: rocrate-validator knows the profile as
+`<token>-<version>`, and requires the version to match the one in the profile
+IRI.
 
 Generated files (the site, rules pages, RO-Crate previews, SHACL) are not
 edited by hand: change their source and regenerate.
 
 ## Building and checking locally
 
-Requirements: Python 3.12 and Node.js 22.
+Requirements: Python 3.12 and Node.js 22. Install the pinned tools once:
 
 ```sh
+npm ci
 python -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/mkdocs serve            # preview on http://127.0.0.1:8000/
 ```
 
-Before pushing, run the checks the workflow runs:
+(On Windows, use `.venv\Scripts\` instead of `.venv/bin/`.)
+
+Before pushing, run the checks:
 
 ```sh
-npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md' '.github/agents/*.md'
+npx --no-install markdownlint-cli2
 .venv/bin/mkdocs build --strict
+
+# regenerate the SHACL after changing the MASP rules; there should be no diff
+.venv/bin/python scripts/masp_to_shacl.py docs/profile/ro-crate-metadata.json \
+  docs/profile/shacl --token <token> --version <version>
+
+# each example must pass, each fixture must fail
+npx --no-install masp-validate docs/examples/<name>/ro-crate-metadata.json \
+  docs/profile/ro-crate-metadata.json
+.venv/bin/rocrate-validator validate --no-paging \
+  --extra-profiles-path docs/profile/shacl -p <token>-<version> docs/examples/<name>
 ```
 
 `--strict` turns warnings, such as a link to a page that does not exist,
-into errors.
+into errors. rocrate-validator also runs the RO-Crate 1.3 checks, because the
+generated SHACL profile declares itself a profile of RO-Crate 1.3.
+`masp-validate` reports class counts only: an entity that breaks a property
+rule is not counted, so the error may name the entity that should reference
+it (for a note without an author: the metadata descriptor), while
+rocrate-validator names the property.
+
+Both validators download the RO-Crate 1.3 JSON-LD context from `w3id.org`.
+Without network access, `masp-validate` silently uses an empty context and
+reports confusing failures.
 
 The workflow also generates the rules page of each Profile Crate with
 `generate-masp-docs` and an RO-Crate preview of each `ro-crate-metadata.json`
-with `rochtml`; the commands, with their pinned versions, are in
-`.github/workflows/pages.yml`. Until a Profile Crate exists in
-`docs/profile/`, the rules step only warns.
+with `rochtml`; see `.github/workflows/pages.yml`. Until a Profile Crate
+exists in `docs/profile/`, the rules step only warns.
 
-*Planned* (template plan, phase 3): a single build script that runs every check,
-including `masp-validate` and rocrate-validator on the examples and fixtures,
-so that local runs and CI do the same.
+*Planned* (template plan, phase 3): a single build script that runs every
+check, and runs in CI, so that local runs and CI do the same.
 
 ## Branches, pull requests and pushing
 

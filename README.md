@@ -30,8 +30,9 @@ what is planned.
 
    Or create the repository without a prompt, then choose the
    *setup-profile* agent in its *Agents* tab.
-3. Enable GitHub Pages in the new repository: *Settings → Pages → Source:
-   GitHub Actions*.
+3. Enable GitHub Pages in the new repository (*Settings → Pages → Source:
+   GitHub Actions*), and for Copilot allow the hosts the validators need
+   (step 5 of "Starting a new profile" in DEVELOPMENT.md).
 
 [DEVELOPMENT.md](DEVELOPMENT.md) also explains working with coding agents
 (Copilot on GitHub or locally, Claude Code), building and checking, GitHub

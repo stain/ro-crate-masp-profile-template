@@ -30,8 +30,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+      # the npm tools are pinned in package.json and package-lock.json
+      - run: npm ci
       - name: Check Markdown
-        run: npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md' '.github/agents/*.md'
+        # the files to check are listed in .markdownlint-cli2.jsonc
+        run: npx --no-install markdownlint-cli2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -49,7 +53,7 @@ jobs:
             work="$RUNNER_TEMP/masp/$folder"
             mkdir -p "$work" "site/$folder/rules"
             cp "site/$folder/ro-crate-metadata.json" "$work/"
-            npx --yes --package @crate-works/ro-crate-masp-tools@0.1.0 generate-masp-docs \
+            npx --no-install generate-masp-docs \
               "$work/ro-crate-metadata.json" "$template" "$work/profile-documentation.md"
             # the page sits one level below the Profile Crate it documents
             sed 's|rel="describedby" href="ro-crate-metadata.json"|rel="describedby" href="../ro-crate-metadata.json"|' \
@@ -63,7 +67,7 @@ jobs:
       - name: Generate RO-Crate previews
         run: |
           find site -name ro-crate-metadata.json | while read -r crate; do
-            npx --yes --package ro-crate-html@0.1.6 rochtml "$crate"
+            npx --no-install rochtml "$crate"
             # rochtml 0.1.6 omits the HTML5 doctype that RO-Crate 1.3 requires
             sed -i '1s/^/<!DOCTYPE html>\n/' "$(dirname "$crate")/ro-crate-preview.html"
           done
