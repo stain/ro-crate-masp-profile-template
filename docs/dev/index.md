@@ -31,8 +31,8 @@ It will hold:
 * links to its Profile Crate (`profile/ro-crate-metadata.json`), the
   Profile Crate's preview and the rules generated from its MASP rules;
 * the specification text, with requirement levels (MUST, SHOULD, MAY), and
-  links to the shapes that state them precisely, such as the
-  [root data entity](shapes/Root.md);
+  links to the entity pages that state them precisely, such as the
+  [root data entity](entities/Root.md);
 * the terms it uses, from the profile's [terms](../terms/index.md) and from
   external vocabularies and standards;
 * example RO-Crates, in `examples/<name>/`.

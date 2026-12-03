@@ -14,7 +14,7 @@ docs/terms/ro-crate-metadata.json with IRIs <base>terms#<Name>, the same for
 every version.
 
 In each version folder, the sources are index.md (the specification, with the
-profile's metadata in its front matter) and shapes/*.md (one class each, with
+profile's metadata in its front matter) and entities/*.md (one kind of entity each, with
 a properties table); profile/ro-crate-metadata.json (the Profile Crate with
 its MASP rules) and profile/shacl/ are generated from them. See DEVELOPMENT.md.
 """
@@ -51,7 +51,7 @@ ANY_IRI = "/^[a-z][a-z0-9+.-]*:/i"
 errors, warnings = [], []
 
 
-class ShapeError(Exception):
+class EntityError(Exception):
     pass
 
 
@@ -115,11 +115,11 @@ def front_matter(path):
     return yaml_load(match.group(1)) or {}, text[match.end():].splitlines()
 
 
-# --- shapes: Markdown to MASP rules -------------------------------------------
+# --- entities: Markdown to MASP rules -------------------------------------------
 
 def load_context(folder):
-    """Prefixes and term IRIs from shapes/context.yaml; anything else is schema.org."""
-    path = folder / "shapes" / "context.yaml"
+    """Prefixes and term IRIs from entities/context.yaml; anything else is schema.org."""
+    path = folder / "entities" / "context.yaml"
     data = yaml_load(path.read_text(encoding="utf-8")) if path.exists() else {}
     return (data or {}).get("prefixes") or {}, (data or {}).get("terms") or {}
 
@@ -134,7 +134,7 @@ def resolve(term, prefixes, terms):
         if prefix == "schema":
             return SCHEMA + local
         if prefix not in prefixes:
-            raise ShapeError(f"unknown prefix in {term!r}: add it to shapes/context.yaml")
+            raise EntityError(f"unknown prefix in {term!r}: add it to entities/context.yaml")
         return prefixes[prefix] + local
     return SCHEMA + term
 
@@ -151,22 +151,22 @@ def parse_count(text):
     text = plain(text) or "0..*"
     match = re.fullmatch(r"(\d+)(?:\.\.(\d+|\*))?", text)
     if not match:
-        raise ShapeError(f"count {text!r} is not like 1, 0..1, 1..* or 0..*")
+        raise EntityError(f"count {text!r} is not like 1, 0..1, 1..* or 0..*")
     low = int(match.group(1))
     high = match.group(2) if match.group(2) is not None else match.group(1)
     return low, None if high == "*" else int(high)
 
 
-def parse_shape(path):
+def parse_entity(path):
     meta, body = front_matter(path)
-    shape = {"file": path.name, "key": meta.get("class") or path.stem, "types": as_list(meta.get("types")),
+    entity = {"file": path.name, "key": meta.get("class") or path.stem, "types": as_list(meta.get("types")),
              "root": bool(meta.get("root")), "count": meta.get("count"), "properties": []}
-    if not shape["types"]:
-        raise ShapeError(f"{path.name}: front matter needs types, such as [Dataset]")
+    if not entity["types"]:
+        raise EntityError(f"{path.name}: front matter needs types, such as [Dataset]")
     starts = [n for n, line in enumerate(body) if line.startswith("# ")]
     if not starts:
-        raise ShapeError(f"{path.name}: needs a '# <name>' heading")
-    shape["name"] = body[starts[0]][2:].strip()
+        raise EntityError(f"{path.name}: needs a '# <name>' heading")
+    entity["name"] = body[starts[0]][2:].strip()
     paragraph = []
     for line in body[starts[0] + 1:]:
         if line.startswith("#") or line.startswith("|"):
@@ -175,7 +175,7 @@ def parse_shape(path):
             paragraph.append(line.strip())
         elif paragraph:
             break
-    shape["description"] = " ".join(paragraph)
+    entity["description"] = " ".join(paragraph)
     in_table, header = False, None
     for line in body:
         if re.match(r"^##\s+Properties\s*$", line):
@@ -189,7 +189,7 @@ def parse_shape(path):
         if header is None:
             header = [c.lower() for c in row]
             if header[:4] != ["property", "level", "count", "value"]:
-                raise ShapeError(f"{path.name}: the Properties table's columns must start "
+                raise EntityError(f"{path.name}: the Properties table's columns must start "
                                  "Property | Level | Count | Value")
             continue
         if all(re.fullmatch(r":?-+:?", c) for c in row):
@@ -198,19 +198,19 @@ def parse_shape(path):
         prop, level, count, value, description = row[:5]
         level = plain(level).upper()
         if level not in LEVELS:
-            raise ShapeError(f"{path.name}: {plain(prop)}: level {level!r} is not MUST, SHOULD or MAY")
+            raise EntityError(f"{path.name}: {plain(prop)}: level {level!r} is not MUST, SHOULD or MAY")
         try:
             low, high = parse_count(count)
-        except ShapeError as e:
-            raise ShapeError(f"{path.name}: {plain(prop)}: {e}") from None
+        except EntityError as e:
+            raise EntityError(f"{path.name}: {plain(prop)}: {e}") from None
         if level == "MUST" and low < 1:
-            raise ShapeError(f"{path.name}: {plain(prop)}: a MUST property needs a count of at least 1")
-        shape["properties"].append({"key": plain(prop), "level": level, "min": low, "max": high,
+            raise EntityError(f"{path.name}: {plain(prop)}: a MUST property needs a count of at least 1")
+        entity["properties"].append({"key": plain(prop), "level": level, "min": low, "max": high,
                                     "value": value.strip(), "description": description.strip()})
-    return shape
+    return entity
 
 
-def parse_value(text, shape, shapes, prefixes, terms, profile_iri):
+def parse_value(text, entity, entities, prefixes, terms, profile_iri):
     """rangeIncludes entries and PropertyValue entities for a Value cell."""
     ranges, values = [], []
     for part in [p.strip() for p in re.split(r"\s+or\s+", text) if p.strip()]:
@@ -218,9 +218,9 @@ def parse_value(text, shape, shapes, prefixes, terms, profile_iri):
         literal = plain(part)
         if link:
             target = Path(link.group(1)).name
-            if target not in shapes:
-                raise ShapeError(f"{shape['file']}: links to {target}, which is not a shape")
-            ranges.append({"@id": f"#class_{shapes[target]['key']}"})
+            if target not in entities:
+                raise EntityError(f"{entity['file']}: links to {target}, which is not an entity page")
+            ranges.append({"@id": f"#class_{entities[target]['key']}"})
         elif literal.lower() in PRIMITIVES:
             ranges.append({"@id": SCHEMA + PRIMITIVES[literal.lower()]})
         elif literal.lower() == "this profile":
@@ -234,34 +234,34 @@ def parse_value(text, shape, shapes, prefixes, terms, profile_iri):
         elif re.fullmatch(r'".*"', literal):
             values.append({"name": literal, "value": literal[1:-1]})
         else:
-            raise ShapeError(f"{shape['file']}: value {part!r} is not a type (text, date, ...), a link to "
-                             "a shape, 'this profile', 'any IRI', <IRI>, \"literal\" or /regex/")
+            raise EntityError(f"{entity['file']}: value {part!r} is not a type (text, date, ...), a link to "
+                             "an entity page, 'this profile', 'any IRI', <IRI>, \"literal\" or /regex/")
     return ranges, values
 
 
 def masp_rules(folder, profile_iri):
-    """The MASP rule entities generated from folder/shapes/*.md."""
+    """The MASP rule entities generated from folder/entities/*.md."""
     prefixes, terms = load_context(folder)
-    shapes = {p.name: parse_shape(p) for p in sorted((folder / "shapes").glob("*.md"))}
+    entities = {p.name: parse_entity(p) for p in sorted((folder / "entities").glob("*.md"))}
     rules = []
-    for shape in shapes.values():
-        key = shape["key"]
+    for entity in entities.values():
+        key = entity["key"]
         class_id = f"#class_{key}"
-        types = [{"@id": resolve(t, prefixes, terms)} for t in shape["types"]]
-        rule = {"@id": class_id, "@type": "rdfs:Class", "rdfs:label": shape["types"][-1],
-                "name": shape["name"], "prov:specializationOf": types[0] if len(types) == 1 else types}
-        if shape["description"]:
-            rule["rdfs:comment"] = shape["description"]
-        if shape["count"]:
-            low, high = parse_count(str(shape["count"]))
+        types = [{"@id": resolve(t, prefixes, terms)} for t in entity["types"]]
+        rule = {"@id": class_id, "@type": "rdfs:Class", "rdfs:label": entity["types"][-1],
+                "name": entity["name"], "prov:specializationOf": types[0] if len(types) == 1 else types}
+        if entity["description"]:
+            rule["rdfs:comment"] = entity["description"]
+        if entity["count"]:
+            low, high = parse_count(str(entity["count"]))
             if low:
                 rule["sh:minCount"] = low
             if high is not None:
                 rule["sh:maxCount"] = high
-        elif shape["root"]:
+        elif entity["root"]:
             rule["sh:maxCount"] = 1
         rules.append(rule)
-        if shape["root"]:
+        if entity["root"]:
             rules += [
                 {"@id": "#class_MetadataDescriptor", "@type": "rdfs:Class", "rdfs:label": "CreativeWork",
                  "name": "RO-Crate Metadata Descriptor",
@@ -277,10 +277,10 @@ def masp_rules(folder, profile_iri):
                  "domainIncludes": {"@id": "#class_MetadataDescriptor"},
                  "rangeIncludes": {"@id": class_id}, "sh:minCount": 1, "sh:maxCount": 1},
             ]
-        for prop in shape["properties"]:
+        for prop in entity["properties"]:
             name = "id" if prop["key"] == "@id" else re.sub(r"\W", "_", prop["key"])
             prop_id = f"#prop_{name}_{key}"
-            ranges, values = parse_value(prop["value"], shape, shapes, prefixes, terms, profile_iri)
+            ranges, values = parse_value(prop["value"], entity, entities, prefixes, terms, profile_iri)
             for n, value in enumerate(values, 1):
                 value_id = f"#value_{name}_{key}" + (f"_{n}" if len(values) > 1 else "")
                 rules.append({"@id": value_id, "@type": "PropertyValue", **value, "sh:minCount": 1})
@@ -301,8 +301,8 @@ def masp_rules(folder, profile_iri):
             if prop["max"] is not None:
                 rule["sh:maxCount"] = prop["max"]
             rules.append(rule)
-    if not any(s["root"] for s in shapes.values()):
-        warnings.append(f"{folder.name}/shapes: no shape has root: true, so the profile "
+    if not any(s["root"] for s in entities.values()):
+        warnings.append(f"{folder.name}/entities: no entity page has root: true, so the profile "
                         "says nothing about the root data entity")
     return rules
 
@@ -310,13 +310,13 @@ def masp_rules(folder, profile_iri):
 # --- the Profile Crate -----------------------------------------------------------
 
 def profile_crate(folder, version, base, token):
-    """The Profile Crate of a version folder, from index.md's front matter and the shapes."""
+    """The Profile Crate of a version folder, from index.md's front matter and the entities."""
     meta, _ = front_matter(folder / "index.md")
     info = meta.get("profile") or {}
     iri = base + version
     for field in ("name", "description", "license"):
         if not info.get(field):
-            raise ShapeError(f"{folder.name}/index.md: front matter profile.{field} is missing")
+            raise EntityError(f"{folder.name}/index.md: front matter profile.{field} is missing")
     license_ = info["license"] if isinstance(info["license"], dict) else {"id": info["license"]}
     authors = [a if isinstance(a, dict) else {"name": a} for a in as_list(info.get("authors"))]
     author_ids = [a.get("id") or f"#author-{n}" for n, a in enumerate(authors, 1)]
@@ -444,7 +444,7 @@ def cmd_generate():
     base, token = config()
     try:
         generate_version(DEV, "dev", base, token)
-    except ShapeError as e:
+    except EntityError as e:
         sys.exit(f"error: {e}")
     if TERMS_CRATE.exists():
         TERMS_PAGE.write_text(render_terms_page(base), encoding="utf-8")
@@ -479,7 +479,7 @@ def cmd_release(version):
                 path.write_text(new, encoding="utf-8")
     try:
         generate_version(target, version, base, token)
-    except ShapeError as e:
+    except EntityError as e:
         shutil.rmtree(target)
         sys.exit(f"error: {e}")
 
@@ -504,14 +504,14 @@ def check_generated(base, token):
     if TERMS_CRATE.exists() and (not TERMS_PAGE.exists()
                                  or TERMS_PAGE.read_text(encoding="utf-8") != render_terms_page(base)):
         errors.append("docs/terms/index.md is out of date: run python scripts/profile_tool.py generate")
-    if not (DEV / "shapes").is_dir():
+    if not (DEV / "entities").is_dir():
         return
     with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
         copy = Path(tmp) / "dev"
         shutil.copytree(DEV, copy, ignore=lambda d, names: ["profile", "examples"] if Path(d) == DEV else [])
         try:
             generate_version(copy, "dev", base, token)
-        except ShapeError as e:
+        except EntityError as e:
             errors.append(str(e))
             return
         stale = []
@@ -522,7 +522,7 @@ def check_generated(base, token):
                 walk(sub, f"{prefix}{name}/")
         walk(filecmp.dircmp(copy / "profile", DEV / "profile"))
         if stale:
-            errors.append("docs/dev/profile/ is out of date with docs/dev/index.md and shapes/: "
+            errors.append("docs/dev/profile/ is out of date with docs/dev/index.md and entities/: "
                           f"run python scripts/profile_tool.py generate ({', '.join(stale[:3])})")
 
 

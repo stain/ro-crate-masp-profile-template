@@ -33,9 +33,12 @@ what is planned.
    draft (one requirement on the root data entity, an example and a
    fixture, all validated), commits it and rebuilds the site.
 5. **Write the profile**, by hand (see [DEVELOPMENT.md](DEVELOPMENT.md),
-   "Writing shapes") or with Copilot, for example in the **Agents** tab:
-   *Add shapes for a lab note, typed File and NoteDigitalDocument, with a
-   name, dateCreated and an author who is a Person.*
+   "Describing entities") or with Copilot: in the **Agents** tab, choose the
+   **add-entity** agent (Copilot icon in the prompt box) and describe a kind
+   of entity in your crates, such as *a lab note: a file with a name, the
+   date it was taken and the person who took it; it should say which
+   samples it is about*. Use **add-property** to add or change a property
+   of an entity the profile already describes.
 
 Instead of steps 4 and 5, Copilot's *setup-profile* agent can do the whole
 setup from a description, asking for what it needs (this takes a few

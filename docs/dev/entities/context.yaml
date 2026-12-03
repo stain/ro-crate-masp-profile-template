@@ -1,4 +1,4 @@
-# Terms used in the shapes that are not schema.org terms, with their IRIs.
+# Types and properties used in the entity pages that are not schema.org terms, with their IRIs.
 # A term without a prefix (Dataset, name) is schema.org unless listed under terms.
 prefixes:
   dct: http://purl.org/dc/terms/

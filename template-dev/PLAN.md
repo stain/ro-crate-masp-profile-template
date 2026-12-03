@@ -617,9 +617,11 @@ the shapes.
    - [x] A Copilot custom agent, `.github/agents/setup-profile.agent.md`, that
      sets up a new copy with a minimal hello world draft (2026-12-03). Not yet
      tried on GitHub.
-   - [ ] More custom agents for later tasks, once the layout is settled: add
-     terms (with SSSOM mappings), add a class and its rules, check consistency
-     (spec, MASP rules, SHACL, examples and terms agree), prepare a release.
+   - [x] Custom agents *add-entity* and *add-property*, which turn a plain
+     description into an entity page, example and fixture (2026-12-03).
+   - [ ] More custom agents: add terms (with SSSOM mappings), check
+     consistency (specification, entity pages, examples and terms agree),
+     prepare a release.
 7. **First users**
    - [ ] Move the ARP profile from Five Safes into a repository made from the
      template (see below).
@@ -695,6 +697,12 @@ Record each decision here with its date and reason.
   passes and its fixture fails both validators. Not done yet: terms and value
   lists (`ItemList`) in Markdown, SSSOM mappings, a JSON-LD context for crates
   generated from `shapes/context.yaml`.
+
+- 2026-12-03: "Shapes" are called *entity pages* (`docs/<version>/entities/`):
+  profile authors think of the kinds of entity in their crates, not of SHACL
+  shapes. The documentation and agents speak of entities, properties, and
+  required, recommended or optional; "shape", "MASP" and "SHACL" only where
+  they mean those formats.
 
 ## First Copilot test (2026-12-03)
 

@@ -201,7 +201,7 @@ def main():
 
     subprocess.run([sys.executable, str(ROOT / "scripts" / "profile_tool.py"), "generate"], cwd=ROOT, check=True)
     print(f"""Set up {args.name!r}: base {base}, token {token}, licence {license_id}.
-Left for you: the profile's overview in docs/dev/index.md, its shapes in docs/dev/shapes/,
+Left for you: the profile's overview in docs/dev/index.md, its entity pages in docs/dev/entities/,
 the example in docs/dev/examples/, and (before the first release) a w3id namespace
 (DEVELOPMENT.md, "Permanent identifiers"). Enable GitHub Pages: Settings, Pages,
 Source: GitHub Actions{f" (the site: {site})" if repo else ""}.""")

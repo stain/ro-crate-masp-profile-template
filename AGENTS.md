@@ -59,13 +59,13 @@ before changing rules.
 
 ## Ground rules
 
-- The shapes (`docs/dev/shapes/*.md`, see "Writing shapes" in
+- The entity pages (`docs/dev/entities/*.md`, see "Describing entities" in
   DEVELOPMENT.md) and the profile metadata in the front matter of
   `docs/dev/index.md` are the source. The Profile Crate with its MASP rules,
   the SHACL and the terms page are generated from them with
   `python scripts/profile_tool.py generate`: never edit generated files
   (Profile Crate, SHACL, terms page, rules pages, previews) by hand.
-- After changing a shape, the profile metadata, a term or an example, run
+- After changing an entity page, the profile metadata, a term or an example, run
   `generate`, then the checks in
   DEVELOPMENT.md ("Building and checking locally"): markdownlint,
   `profile_tool.py check`, `mkdocs build --strict`, and

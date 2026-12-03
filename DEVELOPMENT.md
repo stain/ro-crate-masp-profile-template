@@ -31,8 +31,8 @@ version. Parts of the template are still to be built (see the
    - `docs/dev/index.md`: the specification. Its front matter holds the
      profile's name, description, licence and authors (from which the
      Profile Crate is generated), the permalink and the Signposting links.
-   - `docs/dev/shapes/`: the hello world shape `Root.md`, to adapt (see
-     [Writing shapes](#writing-shapes)), with the example in
+   - `docs/dev/entities/`: the hello world page `Root.md`, for the root
+     dataset, to adapt (see [Describing entities](#describing-entities)), with the example in
      `docs/dev/examples/hello-world/` and the fixture in `tests/fixtures/`.
    - `docs/terms/ro-crate-metadata.json`: the terms crate's name, IRI
      (`<base>terms`) and licence.
@@ -190,9 +190,9 @@ Example prompts, from getting oriented to releasing:
 | `docs/index.md` | The landing page: what the profile is, its versions, its terms |
 | `docs/dev/` | The development version: the draft of the next release, where all changes are made |
 | `docs/dev/index.md` | The specification |
-| `docs/dev/shapes/<Class>.md` | One page per class: its requirements as a properties table, the source of the MASP rules |
-| `docs/dev/shapes/context.yaml` | IRIs of the terms the shapes use that are not schema.org |
-| `docs/dev/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules, generated from the specification's front matter and the shapes; committed |
+| `docs/dev/entities/<Name>.md` | One page per kind of entity, with its properties table: the source of the MASP rules |
+| `docs/dev/entities/context.yaml` | IRIs of the types and properties the entity pages use that are not schema.org |
+| `docs/dev/profile/ro-crate-metadata.json` | The Profile Crate with the MASP rules, generated from the specification's front matter and the entity pages; committed |
 | `docs/dev/profile/shacl/<token>/dev/` | SHACL generated from the MASP rules; committed |
 | `docs/dev/examples/<name>/` | Example RO-Crates that follow the profile, published on the site |
 | `docs/<version>/` | A released version: a frozen copy of `docs/dev/`, never changed |
@@ -201,7 +201,7 @@ Example prompts, from getting oriented to releasing:
 | `scripts/profile_tool.py` | Generates the Profile Crate, SHACL and terms page; releases a version; runs the checks and validators |
 | `tests/fixtures/<name>/` | Invalid RO-Crates, each breaking one requirement; not published |
 | `mkdocs.yml`, `overrides/main.html` | Site configuration and the FAIR Signposting `<link>`s in each page's `<head>` |
-| `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules, the same rules as the shapes |
+| `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules, the same rules as the entity pages |
 | `scripts/` | `masp_to_shacl.py` (SHACL from MASP rules) and `fix_xlsx_sync.py` (spreadsheet sync) |
 | `package.json`, `package-lock.json` | Pinned npm tools: `masp-validate`, `generate-masp-docs`, `rochtml`, `markdownlint-cli2` |
 | `requirements.txt` | Python packages: mkdocs and rocrate-validator |
@@ -209,7 +209,7 @@ Example prompts, from getting oriented to releasing:
 | `.github/workflows/pages.yml` | Checks, builds and deploys the site |
 | `.github/workflows/copilot-setup-steps.yml` | Installs the tools for GitHub Copilot's cloud agent before it starts |
 | `AGENTS.md` | Instructions for coding agents (`CLAUDE.md` imports it) |
-| `.github/agents/` | Custom Copilot agents for common tasks, such as `setup-profile` |
+| `.github/agents/` | Custom Copilot agents: `setup-profile`, `add-entity`, `add-property` |
 | `template-dev/` | Only for maintaining the template; deleted when a profile is set up |
 | `.agents/skills/` | RO-Crate skills for coding agents, pinned; updated with `gh skill install`, see [The RO-Crate skills](#the-ro-crate-skills) |
 
@@ -241,7 +241,7 @@ Before pushing, run the checks:
 npx --no-install markdownlint-cli2
 .venv/bin/mkdocs build --strict
 
-# after changing the shapes, the specification's front matter or the terms:
+# after changing an entity page, the specification's front matter or the terms:
 # regenerate the Profile Crate, its SHACL and the terms page
 .venv/bin/python scripts/profile_tool.py generate
 # generated files up to date, released versions unchanged, terms not removed
@@ -279,12 +279,19 @@ exists, there is no rules page.
 
 The workflow runs the same `check` and `validate` as above.
 
-## Writing shapes
+## Describing entities
 
-Each kind of entity the profile has requirements for is a page in
-`docs/dev/shapes/`, such as `Root.md` for the root data entity. The page is
-part of the specification, and the Profile Crate's MASP rules (and from them
-the SHACL) are generated from it:
+An RO-Crate is made of *entities*: the root dataset, the files in it, the
+people who made them, the things they are about. A profile says which kinds
+of entity a crate has, and which properties each of them must or should
+have. In this repository each kind of entity has its own page in
+`docs/dev/entities/`, such as `Root.md` for the root dataset or `Note.md` for
+a lab note. These pages are part of the specification readers see, and the
+machine-readable rules (the Profile Crate's MASP rules, and from them the
+SHACL shapes that rocrate-validator uses) are generated from them, so the two
+always agree.
+
+An entity page looks like this:
 
 ```markdown
 ---
@@ -307,32 +314,35 @@ More explanation, examples and advice, for readers only.
 | `about`       | SHOULD | 1..*  | [Biological sample](BioSample.md) | The samples it is about. |
 ```
 
-- **Front matter**: `types`, the `@type` values an entity must all have to
-  be this kind of entity (as written in crates); `root: true` for the root
-  data entity; optionally `count`, how many such entities a crate has, such
-  as `1..*`; and `class`, the rule's name, if not the file name.
-- **The `# heading`** is the class's name; **the first paragraph** its
-  description in the Profile Crate. The rest of the page is for readers.
+- **At the top, between the `---` lines**: `types`, the `@type` values that
+  make an entity this kind of entity (as written in crates; an entity must
+  have all of them); `root: true` on the page for the root dataset;
+  optionally `count`, how many of these a crate has, such as `1..*`; and
+  `class`, a name for the rule if not the file name.
+- **The `# heading`** is the name readers see; **the first paragraph** is
+  the short description that also goes into the rules. Anything after it is
+  for readers only.
 - **The Properties table**, one row per property:
   - *Property*: the property as written in crates (`name`, `author`).
-  - *Level*: `MUST`, `SHOULD` or `MAY`. Only MUST becomes a minimum count in
-    the rules; SHOULD and MAY are kept in the description.
-  - *Count*: values per entity, `1`, `0..1`, `1..*` or `0..*`.
+  - *Level*: `MUST`, `SHOULD` or `MAY`. Only MUST is enforced by the
+    validators; SHOULD and MAY are recommendations, shown in the description.
+  - *Count*: how many values, `1`, `0..1`, `1..*` or `0..*`.
   - *Value*: `text`, `date`, `datetime`, `number`, `integer`, `boolean` or
-    `url`; a link to another shape (the value must be such an entity);
-    `this profile` (the profile's IRI); `any IRI`; an `<IRI>`; a `"literal"`;
-    or a `/regex/`. Combine alternatives with `or`. Leave it empty to accept
-    any value.
-  - *Description*: what the property means here.
-- **Terms outside schema.org**: a term without a prefix is schema.org
-  (`name` is `http://schema.org/name`). List other terms, as written in
-  crates, with their IRI in `shapes/context.yaml`, such as
+    `url`; a link to another entity page (the value must be that kind of
+    entity); `this profile` (the profile's IRI); `any IRI`; an `<IRI>`; a
+    `"literal"`; or a `/regex/`. Combine alternatives with `or`. Leave it
+    empty to accept any value.
+  - *Description*: what the property means for this kind of entity.
+- **Words that are not schema.org**: a type or property without a prefix is
+  schema.org (`name` is `http://schema.org/name`). List any other, as written
+  in crates, with its IRI in `entities/context.yaml`, such as
   `conformsTo: dct:conformsTo` or `BioSample: bioschemas:BioSample`, with
   their prefixes.
 
-The profile's own metadata (name, description, licence, authors) is in the
-front matter of `docs/dev/index.md`. After any change, run
-`python scripts/profile_tool.py generate`, then `validate`.
+The profile's own details (name, description, licence, authors) are at the
+top of `docs/dev/index.md`. After any change, run
+`python scripts/profile_tool.py generate`, then `validate`. With Copilot,
+the *add-entity* and *add-property* agents do this for you.
 
 ## Branches, pull requests and pushing
 

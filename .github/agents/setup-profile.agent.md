@@ -33,8 +33,8 @@ The development version's IRI is then `<base>dev`, and terms are
 
 ## Hello world
 
-The template already holds a working hello world: one shape,
-`docs/dev/shapes/Root.md` (the root data entity MUST have a `name`, a
+The template already holds a working hello world: one entity page,
+`docs/dev/entities/Root.md` (the root data entity MUST have a `name`, a
 `description` and a `license`, and MUST list the profile's IRI in
 `conformsTo`), an example in `docs/dev/examples/hello-world/` and a fixture
 in `tests/fixtures/missing-license/`. Keep the first draft that small, and
@@ -55,9 +55,10 @@ make it the user's profile:
 2. Fill in the front matter of `docs/dev/index.md` (the profile's name,
    description, licence, authors, and the Signposting links) and write a
    short overview of the profile in it.
-3. Adapt the shape and the example to the profile, if the task asks for
+3. Adapt the entity page and the example to the profile, if the task asks for
    more than the hello world: one page per kind of entity in
-   `docs/dev/shapes/`, as "Writing shapes" in `DEVELOPMENT.md` describes.
+   `docs/dev/entities/`, as "Describing entities" in `DEVELOPMENT.md`
+   describes; for more than one, the *add-entity* agent's instructions apply.
    Never edit `docs/dev/profile/` by hand.
 4. Run `python scripts/profile_tool.py generate`, which writes the Profile
    Crate with its MASP rules and the SHACL.
