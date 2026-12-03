@@ -7,8 +7,9 @@ then [PLAN.md](PLAN.md), which says what has been decided and what to do next.
 
 A template for writing RO-Crate profiles: a Markdown specification built with
 mkdocs, and a Profile Crate whose MASP rules are the single source for SHACL
-shapes, rules pages and validation. It is at the planning stage: follow the
-phases in PLAN.md, and record each decision in its Decisions section.
+shapes, rules pages and validation. The build setup is copied from Five
+Safes RO-Crate, but there is no profile yet: follow the phases in PLAN.md, and
+record each decision in its Decisions section.
 
 ## Skills to load
 
@@ -47,3 +48,9 @@ before changing rules.
   `$id`s, licences, vocabulary terms. Do not invent identifiers, authors,
   licences or versions; ask, or leave a clearly marked `TODO:`.
 - Pin tool versions; the MASP tools are prototypes (npm 0.1.0).
+- Licences: the template is CC0 1.0. Content written for a profile
+  (specification, Profile Crate, terms, examples) takes the profile's licence,
+  Apache-2.0 unless its authors chose another; do not copy text from
+  elsewhere into the template without checking it can be CC0.
+- `scripts/masp_to_shacl.py` is vendored from ro-crate-skills: fix bugs there
+  too, and keep the commit noted in its header.

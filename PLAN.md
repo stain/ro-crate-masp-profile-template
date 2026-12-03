@@ -1,6 +1,9 @@
 # PLAN: a template repository for MASP-enabled RO-Crate profiles
 
-Status: plan only. Nothing below is built yet, apart from this skeleton.
+Status: planning. The skeleton has the mkdocs setup (readthedocs theme,
+Signposting override, markdownlint configuration) and the GitHub Actions
+workflow copied from Five Safes, the rules page template in `masp/`, and the
+two vendored scripts in `scripts/`. There is no profile yet.
 
 This repository will become a template for writing an
 [RO-Crate](https://www.researchobject.org/ro-crate/) profile as a human-readable
@@ -23,17 +26,18 @@ made.
 ## Contents
 
 1. [What the template provides](#what-the-template-provides)
-2. [Proposed layout](#proposed-layout)
-3. [Terms outside the versioned profiles](#terms-outside-the-versioned-profiles)
-4. [External vocabularies and standards](#external-vocabularies-and-standards)
-5. [Released profiles](#released-profiles)
-6. [Modules](#modules)
-7. [Build, checks and publishing](#build-checks-and-publishing)
-8. [Lessons from the Five Safes and ARP work](#lessons-from-the-five-safes-and-arp-work)
-9. [Phases](#phases)
-10. [Decisions](#decisions)
-11. [Open questions](#open-questions)
-12. [Where to copy from](#where-to-copy-from)
+2. [Licences](#licences)
+3. [Proposed layout](#proposed-layout)
+4. [Terms outside the versioned profiles](#terms-outside-the-versioned-profiles)
+5. [External vocabularies and standards](#external-vocabularies-and-standards)
+6. [Released profiles](#released-profiles)
+7. [Modules](#modules)
+8. [Build, checks and publishing](#build-checks-and-publishing)
+9. [Lessons from the Five Safes and ARP work](#lessons-from-the-five-safes-and-arp-work)
+10. [Phases](#phases)
+11. [Decisions](#decisions)
+12. [Open questions](#open-questions)
+13. [Where to copy from](#where-to-copy-from)
 
 ## What the template provides
 
@@ -59,6 +63,22 @@ For someone starting a new profile, the template should give, ready to edit:
 - `AGENTS.md`, telling coding agents how to work in the repository and which
   skills to load.
 
+## Licences
+
+- The template itself, including the copied workflow, mkdocs configuration and
+  the scripts in `scripts/`, is dedicated to the public domain with
+  [CC0 1.0](LICENSE), so a profile made from it carries no obligations from the
+  template.
+- A profile made from the template chooses its own licence for its
+  specification, Profile Crate, terms and examples. The template suggests the
+  [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as the
+  RO-Crate specification uses, and the template's setup (phase 6) should write
+  it as the profile's `LICENSE`, the Profile Crate's `license`
+  (`http://spdx.org/licenses/Apache-2.0`), the Signposting `license` link and
+  `CITATION.cff`, unless the author chooses another.
+- JSON-LD contexts and example crates could be CC0 even when the
+  specification is Apache-2.0, as RO-Crate does; offer that as an option.
+
 ## Proposed layout
 
 A first proposal, to be settled in phase 1. `<profile>` and `<version>` are
@@ -66,7 +86,7 @@ placeholders.
 
 ```text
 AGENTS.md, CLAUDE.md          # agent card (CLAUDE.md imports AGENTS.md)
-README.md, PLAN.md, CITATION.cff, LICENSE
+README.md, PLAN.md, CITATION.cff, LICENSE   # the profile's licence, Apache-2.0 suggested
 mkdocs.yml                    # nav, exclude_docs for example payloads, extra.signposting
 overrides/main.html           # Signposting <link>s from extra.signposting
 requirements.txt              # mkdocs and plugins, pinned
@@ -88,8 +108,8 @@ docs/
 masp/
   profile-text.md             # template for the generated rules page
 scripts/
-  masp_to_shacl.py            # vendored from ro-crate-skills, or fetched at a pinned commit
-  fix_xlsx_sync.py            # keeps only real edits when syncing the spreadsheet back
+  masp_to_shacl.py            # vendored from ro-crate-skills (CC0 here)
+  fix_xlsx_sync.py            # keeps only real edits when syncing the spreadsheet back (CC0)
   check_crates.py             # repository checks (see below)
 tests/masp/
   valid/, invalid/            # fixtures: each invalid one breaks one requirement
@@ -211,12 +231,23 @@ Options for building the versions, to decide in phase 4:
    `site/<version>/`, and the default branch into `site/dev/`. Releases stay
    immutable because tags are. Needs a CI matrix and a merge step.
 2. **mike** (versioned mkdocs): deploys each version to the `gh-pages` branch
-   under its own folder with a version selector. Works best with the Material
-   theme; the Five Safes site uses readthedocs.
+   under its own folder. Its version selector comes with the Material theme;
+   the template keeps readthedocs (see [Decisions](#decisions)), so a selector
+   would have to be added to `overrides/main.html`. mike also deploys from a
+   `gh-pages` branch, while the copied workflow deploys with GitHub Actions.
 3. **Frozen folders**: copy a release into `docs/<version>/` and never edit it.
    Simple, but duplicates everything in the main branch.
 
 Option 1 is the likely choice; prototype it in phase 4.
+
+The copied `.github/workflows/pages.yml` builds only the default branch into
+the site root. Reshaping it for releases means: a job (or matrix) that builds
+each release tag into `site/<version>/` and the default branch into
+`site/dev/`; a version-less landing page or redirect to the latest release;
+rules pages, SHACL and previews generated per version; a link from each page
+to the other versions (in `overrides/main.html`); and a release workflow, run
+on a tag, that checks the version in the Profile Crate, the SHACL folder,
+`CITATION.cff` and the specification page agree.
 
 w3id: one pull request to [perma-id/w3id.org](https://github.com/perma-id/w3id.org)
 per profile family, with an `.htaccess` that redirects versions, `terms/<Name>`,
@@ -296,7 +327,11 @@ Carry these into the template's documentation and checks:
 
 1. **Skeleton** (in this repository)
    - [ ] Decide the open questions below, the layout, and template mechanics.
-   - [ ] Add mkdocs, Signposting override, markdownlint config, pinned tools.
+   - [x] Copy mkdocs (readthedocs theme), the Signposting override, the
+     markdownlint configuration and the Pages workflow from Five Safes, with
+     the workflow's rules pages driven by a `PROFILE_CRATES` list
+     (2026-12-03). Not yet run on GitHub.
+   - [ ] Pin the npm tools in `package.json` instead of in the workflow.
    - [ ] A minimal example profile ("example-profile") with one class rule, one
      term, one example crate and one invalid fixture, end to end.
 2. **Terms**
@@ -307,7 +342,8 @@ Carry these into the template's documentation and checks:
      local use.
    - [ ] Pull request builds with an uploaded preview.
 4. **Releases**
-   - [ ] Build versions from tags into their own paths; version-less landing.
+   - [ ] Reshape `pages.yml` to build versions from tags into their own paths,
+     with a version-less landing page (see [Released profiles](#released-profiles)).
    - [ ] Draft the w3id `.htaccess`; DOI on release; `CITATION.cff`.
 5. **Modules**
    - [ ] Optional modules driven by a config list.
@@ -336,26 +372,37 @@ Record each decision here with its date and reason.
   pages and spreadsheets are generated from them.
 - 2026-12-03: Terms live in a version-less namespace outside the versioned
   profiles.
+- 2026-12-03: The template is CC0 1.0, including the scripts copied into it;
+  profiles made from it are suggested to use Apache-2.0 (see [Licences](#licences)).
+- 2026-12-03: Keep the Five Safes setup: mkdocs with the readthedocs theme,
+  `overrides/main.html` for Signposting, the same GitHub Actions workflow
+  (reshaped for releases in phase 4).
+- 2026-12-03: Vendor `masp_to_shacl.py` (from ro-crate-skills, commit 6f90742)
+  and `fix_xlsx_sync.py` (from Five Safes) in `scripts/`, under CC0.
 
 ## Open questions
 
-- Licence of the template and of profiles made from it (Five Safes uses MIT; the
-  ARP draft uses MIT for now).
 - Name and home of this repository (GitHub organisation).
 - Template mechanics: [copier](https://copier.readthedocs.io/) (can update
   existing profiles from the template) or a GitHub template repository plus a
   setup script.
-- mkdocs theme: readthedocs (as Five Safes) or Material (needed for mike).
 - Commit generated SHACL and spreadsheets, or build them only.
 - Slash or hash term IRIs; terms page generated from the terms crate or written
   by hand and checked.
-- Vendor `masp_to_shacl.py` and `fix_xlsx_sync.py`, or fetch them at a pinned
-  commit; their licences.
+- How to keep the vendored `masp_to_shacl.py` in step with ro-crate-skills.
+- Whether to keep `mkdocs build --strict` (added in the template; Five Safes
+  builds without it).
 
 ## Where to copy from
 
 In [Five-Safes-RO-Crate](https://github.com/eScienceLab/Five-Safes-RO-Crate),
 branch `1.0` (and the fork `stain/Five-Safes-RO-Crate`):
+
+Already copied (2026-12-03): `pages.yml` (generalised), `mkdocs.yml` (emptied
+nav and Signposting), `overrides/main.html`, `.markdownlint-cli2.jsonc`,
+`docs/stylesheets/extra.css`, `requirements.txt`, `.gitattributes`,
+`masp/profile-text.md` (generalised) and `masp/fix_xlsx_sync.py` (now
+`scripts/`).
 
 | What | Path |
 |---|---|

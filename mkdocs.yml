@@ -1,0 +1,43 @@
+# TODO: set the profile's name, description and repository (PLAN.md phase 6 parametrises these)
+site_name: RO-Crate profile template
+site_description: A template for RO-Crate profiles with MASP rules, SHACL shapes and mkdocs
+# repo_url: https://github.com/<owner>/<repository>
+theme:
+  name: readthedocs
+  custom_dir: overrides
+# Payload files of example RO-Crates are published as they are, not rendered as pages
+# (the build workflow copies them into the site)
+exclude_docs: |
+  examples/**/*.md
+  modules/*/example*/**/*.md
+extra_css:
+  - stylesheets/extra.css
+nav:
+  - Specification: index.md
+# FAIR Signposting links in the pages' <head> (overrides/main.html), keyed by the page's
+# source path: the Profile Crate (describedby), the permalink (cite-as), the licence of the
+# page and the authors. For example:
+#   index.md:
+#     - {rel: describedby, href: profile/ro-crate-metadata.json, type: application/ld+json, profile: 'https://w3id.org/ro/crate'}
+#     - {rel: cite-as, href: 'https://w3id.org/<profile>/<version>'}
+#     - {rel: license, href: 'http://spdx.org/licenses/Apache-2.0'}
+#     - {rel: type, href: 'https://schema.org/CreativeWork'}
+#     - {rel: type, href: 'https://schema.org/AboutPage'}
+#     - {rel: author, href: 'https://orcid.org/<orcid>'}
+extra:
+  signposting: {}
+plugins:
+  - search
+  - mermaid2:
+      version: '12.2.0'
+      arguments:
+        layout: elk
+        theme: default
+        look: neo
+        flowchart:
+          wrappingWidth: 120
+          minNodeWidth: 120
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: true
