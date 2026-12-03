@@ -112,8 +112,9 @@ crate with a generated SHACL folder:
 12. [Phases](#phases)
 13. [Decisions](#decisions)
 14. [First Copilot test (2026-12-03)](#first-copilot-test-2026-12-03)
-15. [Open questions](#open-questions)
-16. [Where to copy from](#where-to-copy-from)
+15. [Known problems](#known-problems)
+16. [Open questions](#open-questions)
+17. [Where to copy from](#where-to-copy-from)
 
 ## What the template provides
 
@@ -713,6 +714,34 @@ noted:
 - It chose `BioSample` (Bioschemas, outside the RO-Crate context) and said
   so. Profiles will often need terms from Bioschemas or elsewhere: the terms
   and vocabulary phases should give agents a pattern for that.
+
+## Known problems
+
+- **NovaCrate cannot load a profile from its GitHub Pages address**
+  (2026-12-03, found with `stain/ro-crate-test`; wpsld loads it). Loading
+  <https://stain.github.io/ro-crate-test/> fails with "Content-negotiation
+  request failed"; loading the crate's file directly,
+  <https://stain.github.io/ro-crate-test/ro-crate-metadata.json>, works.
+  Cause, from NovaCrate's `lib/core/profiles/impl/CrateResolver.ts` (commit
+  `d86104c`): its content negotiation sends
+  `Accept: application/ld+json;profile=https://w3id.org/ro/crate`, which is
+  not a CORS-safelisted header value (the `:`), so the browser sends a
+  preflight `OPTIONS`; GitHub Pages answers it with 405 (plain GETs get
+  `Access-Control-Allow-Origin: *`), `fetch` throws, and NovaCrate stops
+  instead of trying its fallback (`ro-crate-metadata.json` next to the
+  address). Its Signposting step reads only HTTP `Link` headers, which
+  GitHub Pages cannot send, not the `<link rel="describedby">` in our pages.
+  - TODO: report to <https://github.com/kit-data-manager/NovaCrate>: treat a
+    failed preflight like a non-OK response and fall back; read
+    `<link rel="describedby" profile="https://w3id.org/ro/crate">` from HTML.
+  - TODO (template): the w3id `.htaccess` answers a preflight with a
+    redirect, which browsers reject; answer `OPTIONS` with 200 and CORS
+    headers, if w3id allows it, and test on Apache.
+  - TODO (template, decide): NovaCrate's fallback looks for
+    `ro-crate-metadata.json` next to the address, but the Profile Crate is at
+    `<version>/profile/ro-crate-metadata.json`. Moving it to
+    `<version>/ro-crate-metadata.json` would make the version folder the
+    crate, with the specification inside it.
 
 ## Open questions
 
