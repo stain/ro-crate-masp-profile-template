@@ -440,14 +440,19 @@ def render_terms_page(base):
 
 # --- generate and release -----------------------------------------------------------
 
-def cmd_generate():
-    base, token = config()
+def regenerate(base, token):
+    """Write docs/dev/profile/ and the terms page from their sources."""
     try:
         generate_version(DEV, "dev", base, token)
     except EntityError as e:
         sys.exit(f"error: {e}")
     if TERMS_CRATE.exists():
         TERMS_PAGE.write_text(render_terms_page(base), encoding="utf-8")
+
+
+def cmd_generate():
+    base, token = config()
+    regenerate(base, token)
     for w in warnings:
         print(f"warning: {w}")
     print("Generated docs/dev/profile/ (Profile Crate and SHACL) and docs/terms/index.md")
@@ -462,6 +467,8 @@ def cmd_release(version):
         sys.exit(f"docs/{version}/ already exists: a released version is never changed")
     if not DEV.is_dir():
         sys.exit("docs/dev/ does not exist")
+    # the committed development files and terms page must be current too, as check requires
+    regenerate(base, token)
     today = datetime.date.today().isoformat()
     # the Profile Crate and SHACL are generated again for the new version
     shutil.copytree(DEV, target, ignore=lambda d, names: ["profile"] if Path(d) == DEV else [])
@@ -494,7 +501,8 @@ def cmd_release(version):
         RELEASES_MARKER, f"{RELEASES_MARKER}\n* [Version {version}]({version}/index.md), released {today}"),
         encoding="utf-8")
 
-    print(f"""Froze docs/dev/ as docs/{version}/ (IRI {base}{version}) and listed it in docs/index.md.
+    print(f"""Froze docs/dev/ as docs/{version}/ (IRI {base}{version}), listed it in docs/index.md
+and regenerated docs/dev/profile/ and the terms page.
 Next:
   1. Review the diff, run the checks (DEVELOPMENT.md), and commit.
   2. git tag -a {version} -m "Version {version}" && git push origin main {version}

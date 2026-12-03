@@ -105,6 +105,13 @@ changes:
    those by hand; a hand edit is lost at the next `generate`. Changing only
    the text of the specification needs no `generate`.
 
+   **Without Python**, skip this step and steps 3 and 4's generated files:
+   commit and push your source changes, then on GitHub open *Actions →
+   Regenerate profile → Run workflow*, choose your branch and run it. It
+   commits the regenerated files to that branch and builds the site again.
+   It cannot push to a protected `main`: run it on your pull request's
+   branch.
+
 3. **Check**, at least with
    `python scripts/profile_tool.py check` and
    `python scripts/profile_tool.py validate`; the full list is in
@@ -116,10 +123,16 @@ changes:
 
 Everything else is made by the GitHub workflow when it builds the site: the
 web pages, the rules page of each Profile Crate and the RO-Crate previews.
-They are not committed. The workflow does not run `generate` for you: it runs
-`check`, which fails with *out of date: run python scripts/profile_tool.py
-generate* if you forgot step 2, and `validate`, which fails if an example no
-longer passes or a fixture no longer fails.
+They are not committed. The workflow also runs `generate` before its checks,
+so the site and the validation always follow your sources, even in a commit
+whose generated files are out of date. Such a commit is allowed: the
+workflow only warns, *Generated files out of date*, and attaches the
+regenerated files to the run as the `regenerated-files` artifact, until you
+or the *Regenerate profile* workflow commit them. It fails if `generate`
+cannot read an entity page, or if `validate` finds an example that no longer
+passes or a fixture that no longer fails. Locally, `check` still reports out
+of date files as an error. `profile_tool.py release` regenerates them before
+it freezes a version.
 
 If you make a property required (MUST), the examples must have it, or
 `validate` fails; add a fixture without it, so the rule is tested.
@@ -286,6 +299,7 @@ Example prompts, from getting oriented to releasing:
 | `requirements.txt` | Python packages: mkdocs and rocrate-validator |
 | `.markdownlint-cli2.jsonc` | Which Markdown files are checked, and how |
 | `.github/workflows/pages.yml` | Checks, builds and deploys the site |
+| `.github/workflows/regenerate.yml` | *Regenerate profile*: run by hand to commit the generated files to a branch |
 | `.github/workflows/copilot-setup-steps.yml` | Installs the tools for GitHub Copilot's cloud agent before it starts |
 | `AGENTS.md` | Instructions for coding agents (`CLAUDE.md` imports it) |
 | `.github/agents/` | Custom Copilot agents: `setup-profile`, `add-entity`, `add-property` |
@@ -357,7 +371,9 @@ The workflow also generates the rules page of each Profile Crate with
 with `rochtml`; see `.github/workflows/pages.yml`. Until a Profile Crate
 exists, there is no rules page.
 
-The workflow runs the same `check` and `validate` as above.
+The workflow runs the same `check` and `validate` as above, after running
+`generate` itself: out of date generated files are a warning there, not an
+error (see [Making changes by hand](#making-changes-by-hand)).
 
 ## Describing entities
 

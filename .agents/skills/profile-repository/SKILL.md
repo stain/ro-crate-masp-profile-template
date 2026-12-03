@@ -161,7 +161,7 @@ The tools are installed by `npm ci` and `pip install -r requirements.txt`
 | `a MUST property needs a count of at least 1` | Count `0..1` or `0..*` with MUST: use SHOULD, or a Count from 1 |
 | `links to X.md, which is not an entity page` | the Value links a page that does not exist in `entities/` |
 | `the Properties table's columns must start Property \| Level \| Count \| Value` | fix the table header |
-| `docs/dev/profile/ is out of date` | run `generate` and commit the result |
+| `docs/dev/profile/ is out of date` | run `generate` and commit the result (in CI only a warning, *Generated files out of date*: CI generates before checking; without Python, the *Regenerate profile* workflow commits them) |
 | `released docs/<version>/ changed since tag` | undo the change; fixes go into `docs/dev/` |
 | `term ... was removed: deprecate it instead` | put the term back, marked deprecated |
 | masp-validate: `Expected at least 1 instances of RO-Crate Metadata Descriptor` | an entity broke a property rule somewhere, so the chain from the root no longer counts; run `npx --no-install masp-validate --json` or rocrate-validator to see which property |
