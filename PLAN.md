@@ -65,10 +65,13 @@ For someone starting a new profile, the template should give, ready to edit:
 
 ## Licences
 
-- The template itself, including the copied workflow, mkdocs configuration and
-  the scripts in `scripts/`, is dedicated to the public domain with
-  [CC0 1.0](LICENSE), so a profile made from it carries no obligations from the
-  template.
+- The template itself, including the copied workflow and mkdocs
+  configuration, is dedicated to the public domain with [CC0 1.0](LICENSE).
+  The exceptions keep their sources' licences, listed in `NOTICE` with the
+  texts in `LICENSES/`: `scripts/masp_to_shacl.py` is Apache-2.0 (from
+  ro-crate-skills), and `scripts/fix_xlsx_sync.py` and
+  `docs/stylesheets/extra.css` are MIT (from Five Safes). A profile made from
+  the template keeps those notices with those files.
 - A profile made from the template chooses its own licence for its
   specification, Profile Crate, terms and examples. The template suggests the
   [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as the
@@ -108,8 +111,8 @@ docs/
 masp/
   profile-text.md             # template for the generated rules page
 scripts/
-  masp_to_shacl.py            # vendored from ro-crate-skills (CC0 here)
-  fix_xlsx_sync.py            # keeps only real edits when syncing the spreadsheet back (CC0)
+  masp_to_shacl.py            # vendored from ro-crate-skills (Apache-2.0)
+  fix_xlsx_sync.py            # keeps only real edits when syncing the spreadsheet back (MIT)
   check_crates.py             # repository checks (see below)
 tests/masp/
   valid/, invalid/            # fixtures: each invalid one breaks one requirement
@@ -372,13 +375,14 @@ Record each decision here with its date and reason.
   pages and spreadsheets are generated from them.
 - 2026-12-03: Terms live in a version-less namespace outside the versioned
   profiles.
-- 2026-12-03: The template is CC0 1.0, including the scripts copied into it;
-  profiles made from it are suggested to use Apache-2.0 (see [Licences](#licences)).
+- 2026-12-03: The template is CC0 1.0, except files copied from elsewhere,
+  which keep their licences (see `NOTICE`); profiles made from it are suggested to use Apache-2.0 (see [Licences](#licences)).
 - 2026-12-03: Keep the Five Safes setup: mkdocs with the readthedocs theme,
   `overrides/main.html` for Signposting, the same GitHub Actions workflow
   (reshaped for releases in phase 4).
 - 2026-12-03: Vendor `masp_to_shacl.py` (from ro-crate-skills, commit 6f90742)
-  and `fix_xlsx_sync.py` (from Five Safes) in `scripts/`, under CC0.
+  and `fix_xlsx_sync.py` (from Five Safes) in `scripts/`, keeping their
+  licences (Apache-2.0 and MIT). The stylesheet from Five Safes is MIT.
 
 ## Open questions
 

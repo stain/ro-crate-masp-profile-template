@@ -48,7 +48,8 @@ before changing rules.
   `$id`s, licences, vocabulary terms. Do not invent identifiers, authors,
   licences or versions; ask, or leave a clearly marked `TODO:`.
 - Pin tool versions; the MASP tools are prototypes (npm 0.1.0).
-- Licences: the template is CC0 1.0. Content written for a profile
+- Licences: the template is CC0 1.0, except the files listed in `NOTICE`,
+  which keep their own licences (keep their SPDX headers). Content written for a profile
   (specification, Profile Crate, terms, examples) takes the profile's licence,
   Apache-2.0 unless its authors chose another; do not copy text from
   elsewhere into the template without checking it can be CC0.

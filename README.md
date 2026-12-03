@@ -22,14 +22,17 @@ deploys the site to GitHub Pages from `main`.
 
 ## Licence
 
-This template, including its scripts, is dedicated to the public domain under
-[CC0 1.0](LICENSE): profiles made from it may use any licence. For a profile's
+This template is dedicated to the public domain under [CC0 1.0](LICENSE),
+apart from the files listed below: profiles made from it may use any licence. For a profile's
 specification and Profile Crate we suggest the
 [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0), as the
 RO-Crate specification uses.
 
-`scripts/masp_to_shacl.py` is copied from
-[ro-crate-skills](https://github.com/stain/ro-crate-skills) and
-`scripts/fix_xlsx_sync.py` from
-[Five Safes RO-Crate](https://github.com/eScienceLab/Five-Safes-RO-Crate);
-the copies here are CC0.
+These files keep the licences of their sources (see [NOTICE](NOTICE)):
+
+- `scripts/masp_to_shacl.py`, copied from
+  [ro-crate-skills](https://github.com/stain/ro-crate-skills):
+  [Apache License 2.0](LICENSES/Apache-2.0.txt).
+- `scripts/fix_xlsx_sync.py` and `docs/stylesheets/extra.css`, copied from
+  [Five Safes RO-Crate](https://github.com/eScienceLab/Five-Safes-RO-Crate):
+  [MIT License](LICENSES/MIT.txt).

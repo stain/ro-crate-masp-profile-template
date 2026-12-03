@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 The University of Manchester; see LICENSES/MIT.txt.
 # Copied from Five-Safes-RO-Crate (https://github.com/eScienceLab/Five-Safes-RO-Crate), masp/fix_xlsx_sync.py.
 """Undo what syncing a spreadsheet to JSON with generate-masp-docs 0.1.0 changes besides the edits.
 

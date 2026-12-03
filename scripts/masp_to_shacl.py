@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: CC0-1.0
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Stian Soiland-Reyes and contributors (ro-crate-skills); see NOTICE.
 # Copied from ro-crate-skills (https://github.com/stain/ro-crate-skills),
 # skills/ro-crate-masp/scripts/masp_to_shacl.py at commit 6f90742; update it from there.
 """Convert the rules of an RO-Crate MASP profile crate to a rocrate-validator SHACL profile.
