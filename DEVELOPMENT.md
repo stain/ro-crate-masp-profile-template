@@ -2,7 +2,9 @@
 
 How to start a profile from this template, build and check it, work with
 branches and pull requests, publish it on GitHub Pages and release a
-version. Parts of the template are still to be built (see the
+version. To change a profile without a coding agent, start with
+[Making changes by hand](#making-changes-by-hand): it says which few files
+you edit and what is generated from them. Parts of the template are still to be built (see the
 [template's plan](https://github.com/stain/ro-crate-masp-profile-template/blob/main/template-dev/PLAN.md)): steps that depend on them are marked *planned*.
 
 ## Starting a new profile
@@ -74,6 +76,76 @@ give the profile's name, purpose, authors and licence. In the Copilot CLI use
 
 *Planned* (template plan, phase 6): a setup script or copier template that fills in
 the names, IRIs, licence and authors in one step.
+
+## Making changes by hand
+
+The repository has many files, but you edit only a few of them. For most
+changes:
+
+1. **Edit a source file** (all under `docs/`):
+
+   | To change | Edit |
+   |---|---|
+   | What the specification says | the text of `docs/dev/index.md` |
+   | The profile's name, description, licence or authors | the front matter (between the `---` lines) of `docs/dev/index.md` |
+   | A kind of entity and its properties | its page `docs/dev/entities/<Name>.md`, or add a new one (see [Describing entities](#describing-entities)) |
+   | Where a type or property outside schema.org comes from | `docs/dev/entities/context.yaml` |
+   | A term of the profile's own | `docs/terms/ro-crate-metadata.json` (see below) |
+   | Examples and invalid test crates | `docs/dev/examples/<name>/`, `tests/fixtures/<name>/` |
+
+2. **Regenerate** (needs only the Python packages, see
+   [Building and checking locally](#building-and-checking-locally)):
+
+   ```sh
+   python scripts/profile_tool.py generate
+   ```
+
+   This rewrites the Profile Crate with its MASP rules and the SHACL in
+   `docs/dev/profile/`, and the terms page `docs/terms/index.md`. Never edit
+   those by hand; a hand edit is lost at the next `generate`. Changing only
+   the text of the specification needs no `generate`.
+
+3. **Check**, at least with
+   `python scripts/profile_tool.py check` and
+   `python scripts/profile_tool.py validate`; the full list is in
+   [Building and checking locally](#building-and-checking-locally).
+
+4. **Commit your source changes together with the regenerated files**
+   (`docs/dev/profile/`, `docs/terms/index.md`), and push or open a pull
+   request.
+
+Everything else is made by the GitHub workflow when it builds the site: the
+web pages, the rules page of each Profile Crate and the RO-Crate previews.
+They are not committed. The workflow does not run `generate` for you: it runs
+`check`, which fails with *out of date: run python scripts/profile_tool.py
+generate* if you forgot step 2, and `validate`, which fails if an example no
+longer passes or a fixture no longer fails.
+
+If you make a property required (MUST), the examples must have it, or
+`validate` fails; add a fixture without it, so the rule is tested.
+
+**Adding a term.** Use a schema.org or other existing term when one fits;
+add a term of the profile's own only when none does. Add it to the `@graph`
+of `docs/terms/ro-crate-metadata.json`, with `<base>` from
+`extra.profile.base` in `mkdocs.yml`:
+
+```json
+{
+  "@id": "<base>terms#LabNote",
+  "@type": ["DefinedTerm", "rdfs:Class"],
+  "name": "LabNote",
+  "termCode": "LabNote",
+  "description": "A note taken while working in the lab.",
+  "inDefinedTermSet": {"@id": "<base>terms"}
+}
+```
+
+Use `rdfs:Class` for a type and `rdf:Property` for a property. To use the
+term on an entity page, map its name to its IRI under `terms:` in
+`docs/dev/entities/context.yaml` (`LabNote: <base>terms#LabNote`). Then run
+`generate`, which adds it to the terms page. Once released, a term is never
+removed or changed in meaning: see
+[Versions, terms and identifiers](#versions-terms-and-identifiers).
 
 ## Working with a coding agent
 
