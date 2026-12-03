@@ -16,7 +16,8 @@ version. Parts of the template are still to be built (see the
    - `mkdocs.yml`: `site_name`, `site_description`, `repo_url`, and the
      Signposting links under `extra.signposting` (the example in the comments
      shows which).
-   - `README.md`: what the profile is for, and its licence.
+   - `README.md`: replace it with `template-dev/README-profile.md` and fill
+     in its `TODO:`s (what the profile is for, links, licence).
    - `LICENSE`: the profile's licence. The template is CC0 1.0, but a
      profile chooses its own; Apache-2.0 is suggested, with the text in
      `LICENSES/Apache-2.0.txt`. Keep `NOTICE` and `LICENSES/`: the files
@@ -31,6 +32,114 @@ version. Parts of the template are still to be built (see the
 *Planned* (template plan, phase 6): a setup script or copier template that fills in
 the names, IRIs, licence and authors in one step.
 
+## Working with a coding agent
+
+The repository is set up for coding agents such as GitHub Copilot, Claude
+Code or OpenAI Codex. [AGENTS.md](AGENTS.md) is their instruction card: it
+points them to the plan, the ground rules and the skills to load. Copilot
+reads `AGENTS.md` itself, and Claude Code reads it through `CLAUDE.md`. If an
+agent seems not to know the rules, start your prompt with *Read AGENTS.md
+first.*
+
+### The RO-Crate skills
+
+The [RO-Crate Skills](https://github.com/stain/ro-crate-skills) teach the
+agent RO-Crate, Profile Crates, MASP rules and the validators.
+
+**GitHub Copilot, Codex and others: nothing to install.** The skills are
+committed in `.agents/skills/`, pinned to release v0.3.2. GitHub Copilot reads
+them there in its cloud agent on GitHub, the Copilot CLI and agent mode in
+VS Code, and so do Codex, Cursor, Gemini CLI and other agents.
+
+You only need the command below to **update** them to a newer release: the
+pinned release is already in the repository, so there is nothing to install
+to use it. Run it in the repository folder, on Windows, macOS or Linux, with
+[GitHub CLI](https://cli.github.com/) 2.90.0 or later, logged in
+(`gh auth login`; without it GitHub's API limit stops the install part way),
+after changing `v0.3.2` to the new release, and update the release named in
+`NOTICE` with it:
+
+```sh
+gh skill install stain/ro-crate-skills --all --pin v0.3.2 --dir .agents/skills --force
+```
+
+To see which release is the latest, and what changed in it:
+
+```sh
+gh release view --repo stain/ro-crate-skills
+```
+
+or look at <https://github.com/stain/ro-crate-skills/releases>. The skills
+installed here record their release as `github-ref` in each `SKILL.md`'s
+front matter. When updating, also update `scripts/masp_to_shacl.py` from the
+same release (`skills/ro-crate-masp/scripts/` there).
+
+**Claude Code** does not read `.agents/skills/`. Install the skills as a
+plugin instead, once per user, by typing these commands in Claude Code:
+
+```text
+/plugin marketplace add stain/ro-crate-skills
+/plugin install ro-crate-skills@ro-crate-skills
+```
+
+Then restart Claude Code. In claude.ai and the
+Claude apps, add *RO-Crate Skills* under *Customize → Plugins* once it is
+listed there.
+
+**Copilot CLI, all your projects**: to have the skills outside this
+repository too, install them as a plugin:
+
+```sh
+copilot plugin marketplace add stain/ro-crate-skills
+copilot plugin install ro-crate-skills@ro-crate-skills
+```
+
+### Giving the agent tasks
+
+**On GitHub, in the browser.** Copilot's cloud agent works in GitHub's own
+environment and answers with a pull request; nothing needs installing.
+
+- Open the repository's *Agents* tab (or <https://github.com/copilot/agents>
+  and choose this repository), type a task, such as one of the prompts
+  below, and start it. Copilot works on a new branch and opens a draft pull
+  request, which you can follow while it works.
+- Or open an issue describing the task and assign it to Copilot.
+- To ask for changes, comment on its pull request, mentioning `@copilot`.
+
+The cloud agent reads `AGENTS.md` and the skills from the repository, so
+they have to be committed on the branch it starts from. GitHub's
+documentation lists skills for the cloud agent, but not for the plain
+Copilot Chat on github.com: give tasks to the agent, not the chat.
+
+**On your computer.** Start an agent in the repository folder: `copilot`
+(Copilot CLI), Copilot Chat in *Agent* mode in VS Code, or `claude` (Claude
+Code). It works on your checkout; you commit and push.
+
+Either way, review the agent's changes as you would a colleague's pull
+request: it should run the checks and report failures, and leave a `TODO:`
+rather than invent identifiers, DOIs, licences or authors.
+
+Example prompts, from getting oriented to releasing:
+
+- *Read AGENTS.md and DEVELOPMENT.md, then tell me how this repository is
+  set up and what I need to decide to start my profile.*
+- *This repository is now the profile for describing soil samples in
+  RO-Crate. Follow "Starting a new profile" in DEVELOPMENT.md: the profile is
+  called Soil Sample Crate, its authors are me and (ORCID ...), and its
+  licence is Apache-2.0. Ask me for anything else.*
+- *Draft the specification in docs/index.md: an overview, the intended use,
+  and the requirements with MUST, SHOULD and MAY. Mark what you are unsure
+  of with TODO.*
+- *Add a requirement that every Person in the crate has an affiliation to an
+  Organization, then regenerate the SHACL and the rules page.*
+- *Which existing RO-Crate profiles could this profile build on with
+  isProfileOf? Check that each one you suggest exists.*
+- *Create a minimal example crate in docs/examples/minimal/ and an invalid
+  fixture that breaks exactly one requirement, and validate both.*
+- *Run all the checks and explain each failure.*
+- *Prepare release 0.1.0 following DEVELOPMENT.md, in a branch. Do not tag
+  or push.*
+
 ## Repository layout
 
 | Path | What |
@@ -43,7 +152,7 @@ the names, IRIs, licence and authors in one step.
 | `requirements.txt` | Python packages for the site |
 | `AGENTS.md` | Instructions for coding agents (`CLAUDE.md` imports it) |
 | `template-dev/` | Only for maintaining the template; deleted when a profile is set up |
-| `.agents/skills/` | RO-Crate skills for coding agents, pinned; installed and updated with `gh skill install`, see the README |
+| `.agents/skills/` | RO-Crate skills for coding agents, pinned; updated with `gh skill install`, see [The RO-Crate skills](#the-ro-crate-skills) |
 
 Generated files (the site, rules pages, RO-Crate previews, SHACL) are not
 edited by hand: change their source and regenerate.

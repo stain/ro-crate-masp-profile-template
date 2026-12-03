@@ -17,7 +17,8 @@ First find out which situation you are in:
 - **A new profile, not set up yet**: the folder `template-dev/` exists and
   `git remote get-url origin` is not `stain/ro-crate-masp-profile-template`.
   The repository was just created from the template. Set it up following
-  "Starting a new profile" in DEVELOPMENT.md, which includes deleting
+  "Starting a new profile" in DEVELOPMENT.md, which includes replacing
+  README.md with `template-dev/README-profile.md` and then deleting
   `template-dev/`. Ask the user for what the profile is about, its name,
   authors (with ORCIDs), licence and IRI namespace, unless the task already
   says; do not guess them. Then write the profile as asked.
@@ -32,7 +33,7 @@ First find out which situation you are in:
 The skills of [ro-crate-skills](https://github.com/stain/ro-crate-skills) are
 in `.agents/skills/`, release v0.3.2 (Claude Code: install the plugin
 instead). Never edit them there; update them with the `gh skill install`
-command in the README. Load them by task, before acting:
+command in DEVELOPMENT.md. Load them by task, before acting:
 
 | Task | Skill |
 |---|---|
@@ -81,7 +82,8 @@ Only in `stain/ro-crate-masp-profile-template`:
   decided and what to do next; record each decision in its Decisions section.
 - The template itself is CC0 1.0, apart from the files in `NOTICE`. Do not
   copy text from elsewhere into it without checking it can be CC0.
-- Keep the root files (this card, README.md, DEVELOPMENT.md, docs/) written
-  for someone working on a profile; what is only about building the template
-  goes in `template-dev/`.
+- Keep the root files (this card, DEVELOPMENT.md, docs/) written for someone
+  working on a profile; what is only about building the template goes in
+  `template-dev/`. The root README.md describes the template and is replaced
+  by `template-dev/README-profile.md` in a profile: keep the two in step.
 - Fix bugs in `scripts/masp_to_shacl.py` in ro-crate-skills too.
