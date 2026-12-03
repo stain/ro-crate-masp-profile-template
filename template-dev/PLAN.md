@@ -704,6 +704,11 @@ Record each decision here with its date and reason.
   required, recommended or optional; "shape", "MASP" and "SHACL" only where
   they mean those formats.
 
+- 2026-12-03: The site's menu is built by the `mkdocs-awesome-nav` plugin
+  (MIT, pinned) from `.nav.yml` files with patterns, so new entity pages and
+  released versions appear without editing `mkdocs.yml` (found when the
+  second test's entity page was missing from the menu).
+
 ## First Copilot test (2026-12-03)
 
 A copy of the template, `stain/ro-crate-test`, with the Jumpstart prompt

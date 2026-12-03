@@ -201,6 +201,7 @@ Example prompts, from getting oriented to releasing:
 | `scripts/profile_tool.py` | Generates the Profile Crate, SHACL and terms page; releases a version; runs the checks and validators |
 | `tests/fixtures/<name>/` | Invalid RO-Crates, each breaking one requirement; not published |
 | `mkdocs.yml`, `overrides/main.html` | Site configuration and the FAIR Signposting `<link>`s in each page's `<head>` |
+| `docs/.nav.yml`, `docs/<version>/.nav.yml` | The site's menu: entity pages and released versions are added to it by pattern, with no edit |
 | `masp/profile-text.md` | Template of the rules page generated from the Profile Crate's MASP rules, the same rules as the entity pages |
 | `scripts/` | `masp_to_shacl.py` (SHACL from MASP rules) and `fix_xlsx_sync.py` (spreadsheet sync) |
 | `package.json`, `package-lock.json` | Pinned npm tools: `masp-validate`, `generate-masp-docs`, `rochtml`, `markdownlint-cli2` |
@@ -339,8 +340,9 @@ More explanation, examples and advice, for readers only.
   `conformsTo: dct:conformsTo` or `BioSample: bioschemas:BioSample`, with
   their prefixes.
 
-The profile's own details (name, description, licence, authors) are at the
-top of `docs/dev/index.md`. After any change, run
+A new page appears in the site's menu under *Development version →
+Entities* by itself. The profile's own details (name, description, licence,
+authors) are at the top of `docs/dev/index.md`. After any change, run
 `python scripts/profile_tool.py generate`, then `validate`. With Copilot,
 the *add-entity* and *add-property* agents do this for you.
 

@@ -11,11 +11,8 @@ exclude_docs: |
   */examples/**/*.md
 extra_css:
   - stylesheets/extra.css
-# Released versions are not in the navigation: the home page lists them.
-nav:
-  - Home: index.md
-  - Development version: dev/index.md
-  - Terms: terms/index.md
+# The navigation menu is in docs/.nav.yml and docs/<version>/.nav.yml (awesome-nav plugin),
+# so that new entity pages and released versions appear in it without editing this file.
 extra:
   # Read by scripts/profile_tool.py (see DEVELOPMENT.md, "Versions, terms and identifiers").
   profile:
@@ -28,6 +25,7 @@ extra:
     token: TODO-profile
 plugins:
   - search
+  - awesome-nav
   - mermaid2:
       version: '12.2.0'
       arguments:

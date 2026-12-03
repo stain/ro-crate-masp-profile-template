@@ -1,0 +1,11 @@
+# The site's navigation menu (mkdocs-awesome-nav). Entity pages and released
+# versions are picked up by the patterns, so they need no entry of their own.
+nav:
+  - Home: index.md
+  - dev
+  - Released versions:
+      - "[0-9]*"
+  - Terms: terms/index.md
+sort:
+  # the released versions, newest first
+  direction: desc

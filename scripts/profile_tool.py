@@ -477,6 +477,10 @@ def cmd_release(version):
                 new = re.sub(r"(?m)^date: .*$", f"date: {today}", new, count=1)
             if new != text:
                 path.write_text(new, encoding="utf-8")
+    nav = target / ".nav.yml"
+    if nav.exists():
+        text = nav.read_text(encoding="utf-8")
+        nav.write_text(re.sub(r"(?m)^title: .*$", f"title: Version {version}", text, count=1), encoding="utf-8")
     try:
         generate_version(target, version, base, token)
     except EntityError as e:

@@ -75,6 +75,9 @@ before changing rules.
   inlined) is only an indication: say that is what you did.
 - The tools are pinned in `package.json` (run them with `npx --no-install`)
   and `requirements.txt`; do not install other versions.
+- The site's menu comes from `docs/.nav.yml` and `docs/dev/.nav.yml`, which
+  pick up entity pages and released versions by pattern: do not add pages
+  to `mkdocs.yml`, and edit the menu files only for pages outside them.
 - Work in `docs/dev/`, the development version. Never change a released
   version, `docs/<version>/`: fixes go into the next release. Release only
   when the user asks, with `python scripts/profile_tool.py release <version>`.
