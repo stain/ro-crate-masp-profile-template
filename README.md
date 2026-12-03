@@ -15,24 +15,38 @@ what is planned.
 
 ## Starting a profile
 
-1. Choose *Use this template → Create a new repository* above.
-2. Set it up, by hand or with an agent, following "Starting a new profile" in
-   [DEVELOPMENT.md](DEVELOPMENT.md). With GitHub Copilot, you can give the
-   task when creating the repository, in *Jumpstart your project with
-   Copilot*, for example:
+1. **Create the repository**: *Use this template → Create a new repository*
+   above. Leave *Jumpstart your project with Copilot* empty if you want to
+   use the setup agent (step 4).
+2. **Enable GitHub Pages** in the new repository: *Settings → Pages → Build
+   and deployment → Source: GitHub Actions*. The site then shows the
+   template's hello world profile.
+3. **Let Copilot reach the RO-Crate context**, if you will use Copilot:
+   *Settings → Copilot → Internet access → Copilot in the cloud → Custom
+   allowlist*, add `w3id.org`, `www.researchobject.org` and `unpkg.com`,
+   and save. Without them the validators cannot run in Copilot's session.
+4. **Run the setup agent**:
+   1. Open the new repository's **Agents** tab (or the Agents icon to the
+      right of *Go to file* on its *Code* tab).
+   2. In the prompt box, check that the new repository is selected.
+   3. Click the **Copilot icon** in the prompt box to open the agent menu,
+      and choose **setup-profile**. If it is missing, refresh the page.
+   4. Describe the profile and start the task, for example:
 
-   ```text
-   Set up this repository as a new RO-Crate profile with a minimal hello
-   world draft, following AGENTS.md and .github/agents/setup-profile.agent.md.
-   The profile is <name>, about <what crates following it describe>.
-   Authors: <name>, <ORCID>. Licence: Apache-2.0.
-   ```
+      ```text
+      Profile: <name>, for RO-Crates that <describe>. Authors: <name>, <ORCID>.
+      Licence: Apache-2.0. Base: https://<owner>.github.io/<repository>/,
+      token <short-name>.
+      ```
 
-   Or create the repository without a prompt, then choose the
-   *setup-profile* agent in its *Agents* tab.
-3. Enable GitHub Pages in the new repository (*Settings → Pages → Source:
-   GitHub Actions*), and for Copilot allow the hosts the validators need
-   (step 5 of "Starting a new profile" in DEVELOPMENT.md).
+   Copilot works on a branch and opens a draft pull request with the
+   profile's first draft, which you review and merge. Instead of the Agents
+   tab, you can open an issue with the same text, assign it to *Copilot*,
+   and choose *setup-profile* in the dialog. In the Copilot CLI, use
+   `/agent`.
+
+To set up the profile by hand instead, follow "Starting a new profile" in
+[DEVELOPMENT.md](DEVELOPMENT.md).
 
 [DEVELOPMENT.md](DEVELOPMENT.md) also explains working with coding agents
 (Copilot on GitHub or locally, Claude Code), building and checking, GitHub

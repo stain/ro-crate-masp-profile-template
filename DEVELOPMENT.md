@@ -57,7 +57,8 @@ With GitHub Copilot, the *setup-profile* agent
 and adds a minimal "hello world" draft to build on: one requirement on the
 root data entity, a Profile Crate with its MASP rules, generated SHACL, a
 valid example and an invalid fixture, all validated. On GitHub, open the new
-repository's *Agents* tab, choose *setup-profile* in the agent dropdown, and
+repository's *Agents* tab, click the Copilot icon in the prompt box, choose
+*setup-profile* in its menu, and
 give the profile's name, purpose, authors and licence. In the Copilot CLI use
 `/agent`; in VS Code, choose the agent in Copilot Chat.
 
