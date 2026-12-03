@@ -9,8 +9,9 @@ The user describes a kind of thing that appears in their RO-Crates, in their
 own words, for example "a lab note: a file with a name, the date it was taken
 and the person who took it; it should say which samples it is about". You
 turn it into an entity page in `docs/dev/entities/`, from which the profile's
-machine-readable rules are generated. Read `AGENTS.md` and "Describing
-entities" in `DEVELOPMENT.md` first, and use the skills in `.agents/skills/`:
+machine-readable rules are generated. Read `AGENTS.md` and the
+`profile-repository` skill (`.agents/skills/profile-repository/`, which has
+the entity page format) first, and use the skills in `.agents/skills/`:
 `ro-crate-spec` and `ro-crate-create` for types and properties,
 `ro-crate-bioschemas` for life-science entities, `ro-crate-masp` for the
 rules.

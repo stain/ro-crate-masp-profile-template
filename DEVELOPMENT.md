@@ -87,7 +87,12 @@ first.*
 ### The RO-Crate skills
 
 The [RO-Crate Skills](https://github.com/stain/ro-crate-skills) teach the
-agent RO-Crate, Profile Crates, MASP rules and the validators.
+agent RO-Crate, Profile Crates, MASP rules and the validators. Next to them,
+the template's own skill, `.agents/skills/profile-repository/`, teaches it how
+this repository works: entity pages, `profile_tool.py`, versions, terms and
+what common errors mean. It is maintained here, not in ro-crate-skills: keep
+it in step with this file when the way of working changes, and check that it
+is still there after updating the other skills.
 
 **GitHub Copilot, Codex and others: nothing to install.** The skills are
 committed in `.agents/skills/`, pinned to release v0.3.2. GitHub Copilot reads
@@ -212,7 +217,8 @@ Example prompts, from getting oriented to releasing:
 | `AGENTS.md` | Instructions for coding agents (`CLAUDE.md` imports it) |
 | `.github/agents/` | Custom Copilot agents: `setup-profile`, `add-entity`, `add-property` |
 | `template-dev/` | Only for maintaining the template; deleted when a profile is set up |
-| `.agents/skills/` | RO-Crate skills for coding agents, pinned; updated with `gh skill install`, see [The RO-Crate skills](#the-ro-crate-skills) |
+| `.agents/skills/profile-repository/` | The skill that tells coding agents how this repository works; part of the template |
+| `.agents/skills/ro-crate-*/` | RO-Crate skills for coding agents, pinned; updated with `gh skill install`, see [The RO-Crate skills](#the-ro-crate-skills) |
 
 `<token>` is a short name for the profile, such as `note-taking`, set in
 `mkdocs.yml`. rocrate-validator knows a released version as

@@ -36,7 +36,7 @@ This repository was made from the
 (CC0 1.0). These files keep the licences of their sources (see
 [NOTICE](NOTICE)):
 
-- `scripts/masp_to_shacl.py` and the agent skills in `.agents/skills/`,
+- `scripts/masp_to_shacl.py` and the `ro-crate-*` agent skills in `.agents/skills/`,
   copied from [ro-crate-skills](https://github.com/stain/ro-crate-skills):
   [Apache License 2.0](LICENSES/Apache-2.0.txt).
 - `scripts/fix_xlsx_sync.py` and `docs/stylesheets/extra.css`, copied from

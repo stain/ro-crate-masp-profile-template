@@ -35,13 +35,24 @@ First find out which situation you are in:
 
 ## Skills to load
 
-The skills of [ro-crate-skills](https://github.com/stain/ro-crate-skills) are
-in `.agents/skills/`, release v0.3.2 (Claude Code: install the plugin
-instead). Never edit them there; update them with the `gh skill install`
-command in DEVELOPMENT.md. Load them by task, before acting:
+**First, always: `profile-repository`**
+(`.agents/skills/profile-repository/SKILL.md`). It explains how this
+repository works: which files are sources and which are generated, the
+format of entity pages, `profile_tool.py`, versions, terms, the menu, and
+what common errors mean. It is part of the template: keep it in step with
+DEVELOPMENT.md when the way of working changes. Agents that do not load
+skills from `.agents/skills/` (such as Claude Code) should read that file
+directly.
+
+The other skills, from [ro-crate-skills](https://github.com/stain/ro-crate-skills)
+release v0.3.2, are also in `.agents/skills/` (Claude Code: install the
+plugin instead). Never edit them there; update them with the
+`gh skill install` command in DEVELOPMENT.md. Load them by task, before
+acting:
 
 | Task | Skill |
 |---|---|
+| Anything in this repository: entity pages, `profile_tool.py`, terms, examples, releases | `profile-repository` |
 | Profile Crates, `conformsTo`, profile IRIs, `isProfileOf` | `ro-crate-profiles` |
 | MASP rules, `masp-validate`, `masp_to_shacl.py`, `generate-masp-docs` | `ro-crate-masp` |
 | Writing or editing `ro-crate-metadata.json` (examples, fixtures) | `ro-crate-create` |

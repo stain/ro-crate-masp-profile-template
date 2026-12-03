@@ -8,7 +8,8 @@ description: Add a property to a kind of entity the RO-Crate profile already des
 The user asks for a property on a kind of entity the profile already has a
 page for in `docs/dev/entities/`, for example "a lab note should say which
 instrument was used", or "make the licence optional". Read `AGENTS.md` and
-"Describing entities" in `DEVELOPMENT.md` first, and use the skills in
+the `profile-repository` skill (`.agents/skills/profile-repository/`)
+first, and use the skills in
 `.agents/skills/` (`ro-crate-spec`, `ro-crate-create`, `ro-crate-masp`).
 
 Talk to the user in their terms: "property", "required" (MUST),

@@ -6,7 +6,7 @@ except for these files, which keep the licences of their sources:
 - scripts/masp_to_shacl.py: Apache License 2.0 (LICENSES/Apache-2.0.txt).
   Copied from ro-crate-skills (https://github.com/stain/ro-crate-skills),
   release v0.3.2, Copyright 2026 Stian Soiland-Reyes and contributors.
-- .agents/skills/: Apache License 2.0 (LICENSES/Apache-2.0.txt).
+- .agents/skills/ro-crate-*: Apache License 2.0 (LICENSES/Apache-2.0.txt).
   The agent skills of ro-crate-skills, release v0.3.2, installed with
   `gh skill install`; each SKILL.md records its source.
   Copyright 2026 Stian Soiland-Reyes and contributors.

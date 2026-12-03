@@ -709,6 +709,13 @@ Record each decision here with its date and reason.
   released versions appear without editing `mkdocs.yml` (found when the
   second test's entity page was missing from the menu).
 
+- 2026-12-03: A skill of the template's own, `.agents/skills/profile-repository/`,
+  explains the repository's way of working (sources and generated files,
+  entity page format, `profile_tool.py`, versions, terms, menu, error
+  messages), since the RO-Crate skills cover the formats but not this
+  Markdown-first approach, and agents struggled without it. AGENTS.md and
+  every custom agent load it first; it is CC0 like the rest of the template.
+
 ## First Copilot test (2026-12-03)
 
 A copy of the template, `stain/ro-crate-test`, with the Jumpstart prompt

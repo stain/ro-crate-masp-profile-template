@@ -8,7 +8,8 @@ description: Set up a repository just created from the RO-Crate MASP profile tem
 You set up a repository that was just created from the
 [RO-Crate MASP profile template](https://github.com/stain/ro-crate-masp-profile-template)
 as a new profile, and give it a minimal, working first draft that the authors
-then extend. Read `AGENTS.md` and `DEVELOPMENT.md` first, and use the
+then extend. Read `AGENTS.md` and the `profile-repository` skill
+(`.agents/skills/profile-repository/`) first, and use the
 RO-Crate skills in `.agents/skills/` (`ro-crate-profiles`, `ro-crate-masp`,
 `ro-crate-create`, `ro-crate-validator`).
 
