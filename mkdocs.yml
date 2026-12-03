@@ -17,7 +17,7 @@ nav:
   - Development version: dev/index.md
   - Terms: terms/index.md
 extra:
-  # Read by scripts/release.py and scripts/check_release.py (see DEVELOPMENT.md).
+  # Read by scripts/profile_tool.py (see DEVELOPMENT.md, "Versions, terms and identifiers").
   profile:
     # TODO: the base of the profile's IRIs, ending in "/": the w3id namespace once
     # registered, such as https://w3id.org/<profile>/, until then the GitHub Pages URL.

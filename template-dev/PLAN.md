@@ -112,9 +112,10 @@ crate with a generated SHACL folder:
 12. [Phases](#phases)
 13. [Decisions](#decisions)
 14. [First Copilot test (2026-12-03)](#first-copilot-test-2026-12-03)
-15. [Known problems](#known-problems)
-16. [Open questions](#open-questions)
-17. [Where to copy from](#where-to-copy-from)
+15. [Second Copilot test (2026-12-03)](#second-copilot-test-2026-12-03)
+16. [Known problems](#known-problems)
+17. [Open questions](#open-questions)
+18. [Where to copy from](#where-to-copy-from)
 
 ## What the template provides
 
@@ -714,6 +715,25 @@ noted:
 - It chose `BioSample` (Bioschemas, outside the RO-Crate context) and said
   so. Profiles will often need terms from Bioschemas or elsewhere: the terms
   and vocabulary phases should give agents a pattern for that.
+
+## Second Copilot test (2026-12-03)
+
+A new copy, `stain/ro-crate-test-2`, made after the Markdown shapes, with
+Pages and the Copilot allowlist set first, and the *setup-profile* agent
+chosen in the Agents tab (draft PR #1, about 6 minutes). Unlike the
+Jumpstart box, the agent asked for what it needed (ORCID, namespace) before
+working. It set up a hello world profile ("Hello", for shopping lists made
+while watching TV), changed only the shape's prose, ran `generate`, and
+reported `check`, `validate` (example passes, fixture fails both
+validators), markdownlint and `mkdocs build --strict` as passing, with no
+firewall warning. Rechecked outside: all pass. It marked the GitHub Pages
+base and the example ORCID it was given (ORCID's own example identifier) as
+`TODO:`s, and reminded about Pages and the allowlist. Fixed in the template
+afterwards: a stale comment in `mkdocs.yml` naming scripts that no longer
+exist.
+
+The README's steps (Pages, allowlist, then the agent from the Copilot icon in
+the Agents tab's prompt box) are the recommended start.
 
 ## Known problems
 
