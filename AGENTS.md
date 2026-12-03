@@ -21,7 +21,11 @@ First find out which situation you are in:
   README.md with `template-dev/README-profile.md` and then deleting
   `template-dev/`. Ask the user for what the profile is about, its name,
   authors (with ORCIDs), licence and IRI namespace, unless the task already
-  says; do not guess them. Then write the profile as asked.
+  says; do not guess them. Then write the profile as asked; without other
+  instructions, make the minimal "hello world" draft described in
+  `.github/agents/setup-profile.agent.md`. You cannot enable GitHub Pages:
+  remind the user, in your reply or pull request, to enable it once under
+  *Settings → Pages → Source: GitHub Actions*.
 - **A profile**: no `template-dev/` folder. Work on the profile; the template
   plan does not apply.
 - **The template itself**: the remote is

@@ -28,6 +28,16 @@ version. Parts of the template are still to be built (see the
    - Delete `template-dev/`, which is only for maintaining the template.
      `AGENTS.md` uses it to tell that the profile is not set up yet.
 4. Enable GitHub Pages (see [Publishing on GitHub Pages](#publishing-on-github-pages)).
+   An agent cannot do this for you.
+
+With GitHub Copilot, the *setup-profile* agent
+(`.github/agents/setup-profile.agent.md`) does step 3 and reminds you of step 4,
+and adds a minimal "hello world" draft to build on: one requirement on the
+root data entity, a Profile Crate with its MASP rules, generated SHACL, a
+valid example and an invalid fixture, all validated. On GitHub, open the new
+repository's *Agents* tab, choose *setup-profile* in the agent dropdown, and
+give the profile's name, purpose, authors and licence. In the Copilot CLI use
+`/agent`; in VS Code, choose the agent in Copilot Chat.
 
 *Planned* (template plan, phase 6): a setup script or copier template that fills in
 the names, IRIs, licence and authors in one step.
@@ -151,6 +161,7 @@ Example prompts, from getting oriented to releasing:
 | `.github/workflows/pages.yml` | Checks, builds and deploys the site |
 | `requirements.txt` | Python packages for the site |
 | `AGENTS.md` | Instructions for coding agents (`CLAUDE.md` imports it) |
+| `.github/agents/` | Custom Copilot agents for common tasks, such as `setup-profile` |
 | `template-dev/` | Only for maintaining the template; deleted when a profile is set up |
 | `.agents/skills/` | RO-Crate skills for coding agents, pinned; updated with `gh skill install`, see [The RO-Crate skills](#the-ro-crate-skills) |
 
@@ -170,7 +181,7 @@ python -m venv .venv
 Before pushing, run the checks the workflow runs:
 
 ```sh
-npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md'
+npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md' '.github/agents/*.md'
 .venv/bin/mkdocs build --strict
 ```
 

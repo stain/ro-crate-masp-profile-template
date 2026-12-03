@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: '22'
       - name: Check Markdown
-        run: npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md'
+        run: npx --yes markdownlint-cli2@0.24.2 'docs/**/*.md' 'masp/*.md' '*.md' 'template-dev/*.md' '.github/agents/*.md'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

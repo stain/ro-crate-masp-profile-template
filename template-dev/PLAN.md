@@ -599,6 +599,12 @@ the shapes.
 6. **Template mechanics**
    - [ ] Parametrise names, IRIs, token, licence and authors (copier or GitHub
      template plus a setup script), and document "starting a new profile".
+   - [x] A Copilot custom agent, `.github/agents/setup-profile.agent.md`, that
+     sets up a new copy with a minimal hello world draft (2026-12-03). Not yet
+     tried on GitHub.
+   - [ ] More custom agents for later tasks, once the layout is settled: add
+     terms (with SSSOM mappings), add a class and its rules, check consistency
+     (spec, MASP rules, SHACL, examples and terms agree), prepare a release.
 7. **First users**
    - [ ] Move the ARP profile from Five Safes into a repository made from the
      template (see below).

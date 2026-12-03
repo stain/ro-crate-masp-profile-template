@@ -22,13 +22,16 @@ what is planned.
    Copilot*, for example:
 
    ```text
-   Set up this repository as a new RO-Crate profile, following AGENTS.md and
-   "Starting a new profile" in DEVELOPMENT.md. The profile is <name>, version
-   0.1, about <what crates following it describe>. Authors: <name>, <ORCID>.
-   Licence: Apache-2.0. IRIs under <namespace>. Draft the specification, the
-   Profile Crate with MASP rules, one valid example and one invalid fixture,
-   validate them, and mark anything unsure with TODO.
+   Set up this repository as a new RO-Crate profile with a minimal hello
+   world draft, following AGENTS.md and .github/agents/setup-profile.agent.md.
+   The profile is <name>, about <what crates following it describe>.
+   Authors: <name>, <ORCID>. Licence: Apache-2.0.
    ```
+
+   Or create the repository without a prompt, then choose the
+   *setup-profile* agent in its *Agents* tab.
+3. Enable GitHub Pages in the new repository: *Settings → Pages → Source:
+   GitHub Actions*.
 
 [DEVELOPMENT.md](DEVELOPMENT.md) also explains working with coding agents
 (Copilot on GitHub or locally, Claude Code), building and checking, GitHub
